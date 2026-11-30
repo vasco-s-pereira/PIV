@@ -188,8 +188,12 @@ def test_full_pipeline_mock():
             [0.0, 0.01, -10.0],
             [0.0, 0.0, 1.0]
         ])
-        sio.savemat(os.path.join(refdir, "anchor.mat"), {
-            "H_ref_to_court": H_ref_to_court
+        # part1 builds the anchor from court landmarks (court_base_*.mat): place the 4
+        # court points in the reference image through the inverse of H_ref_to_court.
+        court_h = np.hstack([court_pts, np.ones((4, 1))])
+        img_h = court_h @ np.linalg.inv(H_ref_to_court).T
+        sio.savemat(os.path.join(refdir, "court_base_templateimg.mat"), {
+            "img_pts": img_h[:, :2] / img_h[:, 2:]
         })
         
         # 3. Create mock features for 3 frames
@@ -232,6 +236,10 @@ def test_full_pipeline_mock():
             assert Hc.shape == (3, 3), f"Hc shape wrong: {Hc.shape}"
             assert not np.any(np.isnan(H)), f"NaN in H: {H}"
             assert not np.any(np.isnan(Hc)), f"NaN in Hc: {Hc}"
+
+        # frame 0 has the reference's keypoints, so H = I and Hc must equal the anchor
+        Hc0 = sio.loadmat(os.path.join(output_dir, "homography_0000.mat"))["Hc"]
+        assert np.allclose(Hc0 / Hc0[2, 2], H_ref_to_court, atol=1e-6), f"Hc0 != anchor: {Hc0}"
             
         print("[PASS] test_full_pipeline_mock passed successfully.")
     finally:
