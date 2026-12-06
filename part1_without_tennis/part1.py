@@ -28,7 +28,9 @@ MIN_SPAN = (0.30, 0.20)     # inliers must spread over this fraction of the fram
                             # Require spatially distributed correspondences.
 AREA_RANGE = (0.05, 20.0)   # allowed warped-frame area / frame area
 GATE_PX = 60.0              # max disagreement direct vs sequential (px in reference)
-STRONG_INLIERS = 80         # a direct estimate this strong is trusted regardless
+STRONG_INLIERS = 80         # a direct estimate this strong may override the gate (drift correction) ...
+STRONG_MAX_FRAC = 0.25      # ... but only within this fraction of the frame size: a larger jump is not
+                            # drift but a false match (mirror-symmetric court ends, repeated boards)
 GUIDED_RADIUS = 3.0         # px: window of the 2nd matching pass, around the pair's own H.
                             # Keep it below RANSAC_THRESH: at 4 px, near-miss wrong matches
                             # (3-3.5 px off) got in as inliers and biased 2 frames by ~6 px
@@ -824,10 +826,12 @@ def part1(path1, path2, path3, path4, strategy="hybrid", matcher=knn_batched_two
                     H, method, n_in = H_seq, "sequential", n_seq
             else:  # "hybrid"
                 if H_dir is not None and H_seq is not None:
-                    if n_dir >= STRONG_INLIERS or disagreement(H_dir, H_seq, w, h) <= GATE_PX:
+                    gap = disagreement(H_dir, H_seq, w, h)
+                    if gap <= GATE_PX or (n_dir >= STRONG_INLIERS and gap <= STRONG_MAX_FRAC * max(w, h)):
                         H, method, n_in = H_dir, "direct", n_dir
                     else:
                         H, method, n_in = H_seq, "sequential", n_seq
+                        direct_status = f"gate_rejected ({gap:.0f} px)"
                 elif H_dir is not None:
                     H, method, n_in = H_dir, "direct", n_dir
                 elif H_seq is not None:
