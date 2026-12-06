@@ -47,7 +47,7 @@ def evidence(im,coverage,bins=8):
 
 
 
-def line_pairs(im, valid, coords, axis, ppm):
+def line_pairs(im, valid, coords, axis, ppm, band=(.56,1.55)):
     """Match observed parallel-line pairs to metric line spacings."""
     gray=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY)
     raw=cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD).detect(gray)[0]
@@ -71,18 +71,21 @@ def line_pairs(im, valid, coords, axis, ppm):
         if abs(lines[i,axis]-lines[j,axis])>.25:continue
         for a,b in combinations(coords,2):
             s=(pos[j]-pos[i])/(b-a)
-            if .56*ppm<s<1.55*ppm:
+            if band[0]*ppm<s<band[1]*ppm:
                 out.append((lines[i],lines[j],a,b,s,float(np.sqrt(length[i]*length[j]))))
     return out
 
 
-def fit(im,cov,model,ppm=32):
+def fit(im,cov,model,ppm=32,band=(.56,1.55)):
+    """band: allowed (rectified metres per court metre) for line-pair spacings; default = original V9.
+    Either one (lo,hi) for both axes or ((lo,hi) along court x, (lo,hi) along court y)."""
+    bx,by=band if np.ndim(band)==2 else (band,band)
     curves=loadmat(model,simplify_cells=True)['lines']
     points,tangents,weights,groups=model_samples(curves)
     fields,valid,edges=evidence(im,cov);bins=len(fields);h,w=valid.shape
     # Coordinates of actual straight court markings, not an arena-specific template.
     xs=[0,5.7912,W/2,W-5.7912,W];ys=[0,.9144,5.1816,Y-5.1816,Y-.9144,Y]
-    hp=line_pairs(im,valid,ys,0,ppm);vp=line_pairs(im,valid,xs,1,ppm)
+    hp=line_pairs(im,valid,ys,0,ppm,by);vp=line_pairs(im,valid,xs,1,ppm,bx)
     def inter(a,b):
         q=np.cross(a,b)
         return q[:2]/q[2] if abs(q[2])>1e-6 else np.array([np.nan,np.nan])

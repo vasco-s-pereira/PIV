@@ -26,6 +26,20 @@ def match(a,b):
     return H,x,y,len(x)
 
 
+def court_errors(G,held,source=None):
+    """Held-out consistency on the court, in metres: a static floor point seen in frames i and j
+    should land on the same court position. Pairs spanning a reference switch are also reported."""
+    err=[];sw=[]
+    for i,j,x,y in held:
+        if np.isfinite(G[[i,j]]).all():
+            e=np.linalg.norm(project(G[i],x)-project(G[j],y),axis=1);e=e[np.isfinite(e)];err.append(e)
+            if source is not None and len(set(source[i:j+1].tolist()))>1:sw.append(e)
+    def stats(v):
+        if not v:return None
+        p=np.concatenate(v);return dict(pairs=len(v),points=int(len(p)),median_m=float(np.median(p)),p95_m=float(np.percentile(p,95)))
+    return dict(all=stats(err),across_switch=stats(sw))
+
+
 def errors(G,held):
     err=[];pairs=0
     for i,j,x,y in held:
