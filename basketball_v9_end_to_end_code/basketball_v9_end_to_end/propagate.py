@@ -94,7 +94,7 @@ def select_path(ims,masks,fs,anchors,model,radius=60,links=None,blend=0,dump=Non
     # Run separately on each stretch of frames that has hypotheses and consecutive registration;
     # frames in between are bridged afterwards (see bridge_gaps). Without gaps this is the original V9 path.
     if consensus:
-        keep=trusted_anchors(H,ids)
+        keep=trusted_anchors(H,ids,info=info)
         if keep.any():
             unary[:,~keep]=np.inf
             added=long_links(H,q,unary,ims,masks,fs,anchors,ids,keep,samples)
@@ -160,23 +160,33 @@ def bridge_gaps(Hs,gap,adj):
     return out,bridged
 
 
-def trusted_anchors(H,ids,tau=1.,min_frac=.5,min_agree=2):
-    """Keep anchors whose court hypotheses agree with their neighbours' (multi-frame consensus).
+def _grid():
+    gx,gy=np.meshgrid(np.linspace(0,639,9),np.linspace(108,359,6));return np.c_[gx.ravel(),gy.ravel()]
 
-    Two anchors are compared on the frames where both have a direct hypothesis: the median distance,
-    on the court, between where each puts a fixed image grid. An anchor is dropped (worst first) when it
-    agrees (< tau metres) with less than min_frac of its comparable neighbours, and finally kept only if it
-    agrees with at least min_agree other kept anchors. Isolated wrong fits (e.g. a key drawn on the
-    centre logo) disagree with everything and are removed; a correct, consistent group survives."""
-    n,m=H.shape[:2];fin=np.isfinite(H).all(axis=(2,3))
-    gx,gy=np.meshgrid(np.linspace(0,639,9),np.linspace(108,359,6));grid=np.c_[gx.ravel(),gy.ravel()]
+
+def anchor_disagreement(H):
+    """Median court distance (m) between two anchors' hypotheses, over frames where both have a direct one."""
+    n,m=H.shape[:2];fin=np.isfinite(H).all(axis=(2,3));grid=_grid()
     P={(i,a):project(H[i,a],grid) for i in range(n) for a in np.flatnonzero(fin[i])}
     D=np.full((m,m),np.nan)
     for a in range(m):
         for b in range(a+1,m):
             fr=np.flatnonzero(fin[:,a]&fin[:,b])
             if len(fr)>=5:D[a,b]=D[b,a]=float(np.median([np.median(np.linalg.norm(P[i,a]-P[i,b],axis=1)) for i in fr]))
-    keep=np.ones(m,bool)
+    return D
+
+
+def trusted_anchors(H,ids,tau=1.5,min_frac=.5,min_agree=2,info=None):
+    """Keep anchors whose court hypotheses agree with their neighbours' (multi-frame consensus).
+
+    Two anchors are compared on the frames where both have a direct hypothesis: the median distance,
+    on the court, between where each puts a fixed image grid (anchor_disagreement). An anchor is
+    dropped, worst first, while it agrees (< tau metres) with fewer than min_frac of its remaining
+    comparable neighbours; finally it is kept only if it agrees with at least min_agree kept anchors.
+    Correct neighbouring anchors differ by about 0.1-1.5 m, wrong fits by 3-25 m. tau=1.5 was chosen on
+    clip4/clip6: at 1.0 a correct anchor (clip6, frame 1) was lost in a chain of removals; at 2.0 a
+    consistent wrong group survived in clip4."""
+    m=H.shape[1];D=anchor_disagreement(H);keep=np.ones(m,bool);dropped=[]
     while True:
         worst,wa=None,1.
         for a in np.flatnonzero(keep):
@@ -185,9 +195,11 @@ def trusted_anchors(H,ids,tau=1.,min_frac=.5,min_agree=2):
             agree=float(np.mean(D[a,nb]<tau))
             if agree<min_frac and agree<wa:worst,wa=a,agree
         if worst is None:break
-        keep[worst]=False
+        keep[worst]=False;dropped.append(int(ids[worst])+1)
     agree=np.array([(keep&(D[a]<tau)).sum() for a in range(m)])
-    return keep&(agree>=min_agree)
+    final=keep&(agree>=min_agree)
+    if info is not None:info.update(dropped_disagreeing=dropped,dropped_isolated=[int(ids[a])+1 for a in np.flatnonzero(keep&~final)])
+    return final
 
 
 def long_links(H,q,unary,ims,masks,fs,anchors,ids,keep,samples,long_radius=300,per_frame=2,key_step=10):
