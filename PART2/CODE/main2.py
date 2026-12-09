@@ -97,6 +97,7 @@ PARAMS = {
     "icp_max_jump_rel": 0.10,    # ... or more than 10% of the depth
     "min_overlap": 0.30,         # ICP result needs this fraction of points paired
     "max_points": 4_500_000,     # fused cloud cap (rule: under ~5M)
+    "min_ref_points": 1000,      # fewer valid reference depth pixels -> stop with an error
 }
 
 
@@ -312,6 +313,10 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
             raise ValueError("reference depth has no K and there are no frames")
         _, K_ref = m3d.load_depth_mat(frames[0][2])
     ref_rgb, z_ref, K_ref = load_rgbd(ref_rgb_path, ref_mat_path, scale, K_ref)
+    n_valid = int(np.isfinite(z_ref).sum())
+    if n_valid < P["min_ref_points"]:
+        raise ValueError(f"reference depth {ref_mat_path} has only {n_valid} valid pixels after "
+                         f"cleaning (need {P['min_ref_points']}); check the depth file and its units")
     h, w = z_ref.shape
     zmed = float(np.nanmedian(z_ref))
     footprint = zmed / K_ref[0, 0]
@@ -535,6 +540,8 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
         R, T = poses[i]
         fusion.add(stem, pc.transform(xyz, R, T), col)
     xyz, rgb, v_used = fusion.result(max_points=P["max_points"])
+    if len(xyz) == 0:
+        raise ValueError("the fused point cloud is empty: no frame had valid depth")
     sio.savemat(os.path.join(out_dir, "pointcloud.mat"), {"xyz": xyz.astype(np.float64), "rgb": rgb})
     pc.write_ply(os.path.join(out_dir, "pointcloud.ply"), xyz, rgb)
 
@@ -578,8 +585,12 @@ def main(argv=None):
     ap.add_argument("--icp", default=None, choices=("point_to_plane", "point_to_point", "none"))
     ap.add_argument("--diag", action="store_true", help="also write main2_log.json (per-frame diagnostics)")
     args = ap.parse_args(argv)
-    run(args.path_to_refdir, args.path_images_dir, args.path_output_dir,
-        strategy=args.strategy, icp_method=args.icp, diag=args.diag)
+    try:
+        run(args.path_to_refdir, args.path_images_dir, args.path_output_dir,
+            strategy=args.strategy, icp_method=args.icp, diag=args.diag)
+    except (ValueError, IOError) as exc:
+        print(f"main2: error: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

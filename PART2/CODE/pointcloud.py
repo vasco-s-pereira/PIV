@@ -44,16 +44,19 @@ def guess_depth_scale(depth_raw):
     return 0.001 if float(np.median(v)) > MM_MEDIAN_LIMIT else 1.0
 
 
-def depth_to_metres(depth_raw, scale, z_max=None, edge_rel=0.05):
+def depth_to_metres(depth_raw, scale, z_max=None, edge_rel=0.05, saturation=None):
     """
     Raw depth -> float32 metres, NaN where the reading cannot be trusted.
 
     Discarded: non-finite, zero or negative, the integer sentinel (65535 on
-    uint16), a saturated maximum (more than 1% of the pixels sitting exactly
-    at the largest value, i.e. a clipped far plane or sky), anything beyond
-    z_max, and "flying pixels" — pixels whose depth jumps by more than
-    edge_rel * z to a 4-neighbour, which a sensor interpolates between a
-    foreground edge and the background.
+    uint16), the sensor's clipping value when it is known (saturation, in raw
+    units), anything beyond z_max, and "flying pixels" — pixels whose depth
+    jumps by more than edge_rel * z to a 4-neighbour, which a sensor
+    interpolates between a foreground edge and the background.
+
+    The largest depth is never discarded just because many pixels share it:
+    a wall facing the camera can have every pixel at the same depth, and
+    guessing "saturation" from that emptied the whole map.
     """
     d = np.squeeze(np.asarray(depth_raw))
     valid = np.isfinite(d) & (d > 0)
@@ -62,11 +65,8 @@ def depth_to_metres(depth_raw, scale, z_max=None, edge_rel=0.05):
     z = np.where(valid, d, 0).astype(np.float32) * np.float32(scale)
     z[~valid] = np.nan
 
-    v = z[valid]
-    if v.size:
-        zmax_seen = v.max()
-        if np.mean(v == zmax_seen) > 0.01:
-            z[z == zmax_seen] = np.nan
+    if saturation is not None:
+        z[d == saturation] = np.nan
     if z_max is not None:
         z[z > z_max] = np.nan
 
