@@ -1,59 +1,11 @@
 #!/usr/bin/env python3
-"""
-main2.py — PIV 2026, Part II: 3D registration of an RGB-D sequence and fusion.
+"""Register RGB-D frames to a reference and fuse them into a point cloud.
 
-    python main2.py path_to_refdir path_images_dir path_output_dir
-
-path_to_refdir    templatergb.jpg + templatedepth.mat ({"depth", "K"})
-path_images_dir   somename_NNNN.jpg + somename_NNNN.mat ({"depth", "K"})
-path_output_dir   receives
-                    transform_NNNN.mat   {"R": (3,3), "T": (3,1)} for EVERY frame,
-                                         frame NNNN -> reference:  X_ref = R X + T
-                    pointcloud.mat       {"xyz": (M,3) metres, reference frame,
-                                          "rgb": (M,3) uint8}
-                    pointcloud.ply       the same cloud, for MeshLab / CloudCompare
-
-Pipeline (one frame at a time)
-------------------------------
-1. Load the frame, convert depth to metres, discard invalid depth
-   (pointcloud.depth_to_metres), back-project it (pointcloud.backproject).
-2. SIFT + RootSIFT features, matched as in Part I and lifted to 3D through the
-   depth (matching3d.match_3d_report). Each match with invalid depth on either
-   side is dropped.
-3. RANSAC with 3-point Procrustes (registration.ransac_rigid) gives (R, T)
-   between this frame and an ANCHOR: the reference, the neighbouring frame or
-   a keyframe (see "drift" below). Composing with the anchor's own pose gives
-   an initial frame -> reference transform.
-4. ICP (icp.icp) refines it on the dense cloud, point-to-plane by default,
-   with the RANSAC inliers kept as extra point-to-point terms.
-5. Sanity checks decide whether the ICP result is kept.
-6. Fusion: every frame is moved into the reference frame and merged on a
-   voxel grid (pointcloud.VoxelFusion) — one averaged point per voxel.
-
-Drift (strategy "hybrid", the default)
---------------------------------------
-Registering each frame only to its predecessor accumulates error. Instead:
-  * every frame is first matched directly to the REFERENCE; when that works,
-    there is no chain at all, so no drift;
-  * otherwise it is matched to its neighbour and to the keyframes nearest to
-    where the camera should be, and the anchor with most inliers wins;
-  * ICP aligns the frame to a MAP built from the reference and all keyframes
-    (already in reference coordinates), not just to the previous frame, so
-    each new frame is pulled onto everything reconstructed so far;
-  * a frame becomes a keyframe when less than KF_OVERLAP of it is already in
-    the map; when the camera comes back to a mapped region, the frame
-    re-anchors to that region (or to the reference) automatically.
-The two textbook alternatives are kept for comparison in the report:
-  --strategy sequential   anchor = previous frame, ICP target = previous frame
-  --strategy reference    anchor = reference only, ICP target = reference
-
-Allowed packages only: numpy, scipy (cKDTree for neighbours, loadmat/savemat),
-cv2 for reading images and SIFT. All 3D estimation is our own code.
-
-Group modules: matching3d.py (3D correspondences), registration.py
-(Procrustes + RANSAC), icp.py (ICP, sequence tools), pointcloud.py
-(back-projection, normals, voxel fusion, PLY), part1.py (RootSIFT + matcher).
-"""
+Usage: python main2.py path_to_refdir path_images_dir path_output_dir
+Pair templatergb.jpg with templatedepth.mat and each numbered frame with
+its depth MAT file (depth, K). Each transform_NNNN.mat maps frame points
+into the reference as X_ref = R @ X + T. The fused cloud is saved in metres
+as pointcloud.mat (xyz, rgb) and pointcloud.ply."""
 
 import argparse
 import json
@@ -69,7 +21,6 @@ from scipy.spatial import cKDTree
 
 import icp as icpm
 import matching3d as m3d
-import part1
 import pointcloud as pc
 import registration as reg
 
@@ -114,7 +65,7 @@ def frame_number_str(stem, fallback):
     return m.group(1) if m else f"{fallback:04d}"
 
 
-def load_rgbd(rgb_path, mat_path, scale, K_fallback=None):
+def load_rgbd(rgb_path, mat_path, scale, K_fallback=None, *, z_max=None, saturation=None):
     """RGB uint8, depth in metres (NaN invalid), K. Depth and image share pixels."""
     rgb = read_rgb(rgb_path)
     raw, K = m3d.load_depth_mat(mat_path)
@@ -122,7 +73,7 @@ def load_rgbd(rgb_path, mat_path, scale, K_fallback=None):
         if K_fallback is None:
             raise ValueError(f"{mat_path} has no K")
         K = K_fallback
-    z = pc.depth_to_metres(raw, scale, edge_rel=PARAMS["edge_rel"])
+    z = pc.depth_to_metres(raw, scale, edge_rel=PARAMS["edge_rel"], z_max=z_max, saturation=saturation)
     if z.shape != rgb.shape[:2]:
         # registered depth of another size: bring the colour image to the depth grid
         rgb = cv2.resize(rgb, (z.shape[1], z.shape[0]), interpolation=cv2.INTER_AREA)
@@ -137,7 +88,7 @@ def sift_features(rgb):
     if des is None or len(kp) == 0:
         return np.zeros((0, 2)), np.zeros((0, 128), np.float32)
     pts = np.array([k.pt for k in kp], dtype=np.float64)
-    return pts, part1.rootsift(des)
+    return pts, m3d.rootsift(des)
 
 
 def icp_clouds(z, K, voxel, n_src, seed=0):
@@ -297,8 +248,12 @@ def choose_anchor(cands, nb_pose, zmed):
 # ------------------------------------------------------------------------------
 # Main pipeline
 # ------------------------------------------------------------------------------
-def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=False):
+def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=False, *, z_max=None, saturation=None):
     t_start = time.time()
+    if z_max is not None and (not np.isfinite(z_max) or z_max <= 0):
+        raise ValueError("maximum depth must be finite and positive (metres)")
+    if saturation is not None and not np.isfinite(saturation):
+        raise ValueError("saturation must be a finite raw depth value")
     P = PARAMS
     icp_method = icp_method or P["icp_method"]
     os.makedirs(out_dir, exist_ok=True)
@@ -312,7 +267,7 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
         if not frames:
             raise ValueError("reference depth has no K and there are no frames")
         _, K_ref = m3d.load_depth_mat(frames[0][2])
-    ref_rgb, z_ref, K_ref = load_rgbd(ref_rgb_path, ref_mat_path, scale, K_ref)
+    ref_rgb, z_ref, K_ref = load_rgbd(ref_rgb_path, ref_mat_path, scale, K_ref, z_max=z_max, saturation=saturation)
     n_valid = int(np.isfinite(z_ref).sum())
     if n_valid < P["min_ref_points"]:
         raise ValueError(f"reference depth {ref_mat_path} has only {n_valid} valid pixels after "
@@ -343,7 +298,7 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
     # ---- pass 0: features of every frame and its direct match to the reference
     for i, (_, rgb_path, mat_path, stem) in enumerate(frames):
         try:
-            rgb, z, K = load_rgbd(rgb_path, mat_path, scale, K_ref)
+            rgb, z, K = load_rgbd(rgb_path, mat_path, scale, K_ref, z_max=z_max, saturation=saturation)
         except Exception as exc:                  # unreadable frame: handled below
             print(f"  {stem}: cannot load ({exc})")
             continue
@@ -375,7 +330,7 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
             log[i] = rec
             continue
         _, rgb_path, mat_path, _ = frames[i]
-        rgb, z, K = load_rgbd(rgb_path, mat_path, scale, K_ref)
+        rgb, z, K = load_rgbd(rgb_path, mat_path, scale, K_ref, z_max=z_max, saturation=saturation)
         full, src = icp_clouds(z, K, v_icp, P["icp_src_points"], seed=i)
         has_nb = 0 <= nb < n and poses[nb] is not None and log[nb] and log[nb]["status"] != "failed"
         # constant-velocity prediction: the camera repeats its last motion
@@ -509,8 +464,10 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
 
     # ---- failed frames: interpolate between the nearest good frames ---------------
     good = [k for k in range(n) if log[k]["status"] != "failed"]
+    if not good:
+        raise ValueError("no frame registered to the reference; cannot estimate fallback poses")
     for i in range(n):
-        if log[i]["status"] != "failed" or not good:
+        if log[i]["status"] != "failed":
             continue
         lo = max([k for k in good if k < i], default=None)
         hi = min([k for k in good if k > i], default=None)
@@ -520,7 +477,7 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
         else:
             poses[i] = poses[lo if lo is not None else hi]
             log[i]["pose_from"] = f"copied {names[lo if lo is not None else hi]}"
-        print(f"  {names[i]}: failed -> pose {log[i]['pose_from']} (not fused)")
+        print(f"  {names[i]}: failed -> pose {log[i]['pose_from']}")
 
     # ---- write one transform per frame ------------------------------------------
     for i in range(n):
@@ -533,9 +490,9 @@ def run(refdir, images_dir, out_dir, strategy="hybrid", icp_method=None, diag=Fa
     xyz, col = pc.backproject(z_ref, K_ref, ref_rgb)
     fusion.add("template", xyz.astype(np.float64), col)
     for i, (_, rgb_path, mat_path, stem) in enumerate(frames):
-        if log[i]["status"] == "failed":
+        if log[i].get("reason") == "unreadable":
             continue
-        rgb, z, K = load_rgbd(rgb_path, mat_path, scale, K_ref)
+        rgb, z, K = load_rgbd(rgb_path, mat_path, scale, K_ref, z_max=z_max, saturation=saturation)
         xyz, col = pc.backproject(z, K, rgb)
         R, T = poses[i]
         fusion.add(stem, pc.transform(xyz, R, T), col)
@@ -583,11 +540,14 @@ def main(argv=None):
     ap.add_argument("path_output_dir")
     ap.add_argument("--strategy", default="hybrid", choices=("hybrid", "sequential", "reference"))
     ap.add_argument("--icp", default=None, choices=("point_to_plane", "point_to_point", "none"))
+    ap.add_argument("--max-depth-m", type=float, help="maximum valid sensor depth in metres")
+    ap.add_argument("--saturation-raw", type=float, help="known sensor clipping value in raw depth units")
     ap.add_argument("--diag", action="store_true", help="also write main2_log.json (per-frame diagnostics)")
     args = ap.parse_args(argv)
     try:
         run(args.path_to_refdir, args.path_images_dir, args.path_output_dir,
-            strategy=args.strategy, icp_method=args.icp, diag=args.diag)
+            strategy=args.strategy, icp_method=args.icp, diag=args.diag,
+            z_max=args.max_depth_m, saturation=args.saturation_raw)
     except (ValueError, IOError) as exc:
         print(f"main2: error: {exc}", file=sys.stderr)
         return 1

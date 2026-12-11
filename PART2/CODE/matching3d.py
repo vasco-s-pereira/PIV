@@ -1,32 +1,8 @@
 #!/usr/bin/env python3
-"""
-matching3d.py — Part II, 3D correspondences.
+"""Match RootSIFT features and back-project pixel pairs with valid depth in both frames.
 
-Match SIFT features between two RGB frames the same way as Part I (RootSIFT,
-Lowe ratio test, mutual nearest neighbour), then read the depth at each matched
-pixel and back-project the survivors. A 2D match becomes a 3D correspondence
-only when both depths are finite and positive.
-
-Agreed interface for the rest of the group:
-
-    match_3d(rgb1, depth1, K1, rgb2, depth2, K2) -> (P1, P2)
-
-P1 and P2 have shape (N, 3). Row i is the same scene point in camera 1 and
-camera 2, in the units of the depth map after `depth_scale` (metres when the
-depth file is metric). The rigid transform estimated downstream maps camera 1
-into camera 2:
-
-    P2[i] ≈ R @ P1[i] + T.ravel()     with T shaped (3, 1)
-
-so pass the source frame first and the target frame second.
-
-`match_3d_report` returns the same points plus the pixel locations and the
-counts of matches dropped for missing depth. `correspondence_report` runs that
-comparison on adjacent frames and on frames farther apart.
-
-OpenCV is used only to read images and detect SIFT. Matching and the lift are
-numpy / the Part I matcher. This file does not estimate R, T.
-"""
+Pass the source frame first. Corresponding rows of the two (N, 3) outputs
+satisfy P2 approximately equal to P1 @ R.T + T.ravel()."""
 
 import argparse
 import json
@@ -35,10 +11,10 @@ import re
 import sys
 import warnings
 
+import cv2
 import numpy as np
 import scipy.io as sio
 
-import part1
 
 
 IMG_EXTS = (".jpg", ".jpeg", ".png")
@@ -46,11 +22,118 @@ REF_RGB_STEM = "templatergb"
 REF_DEPTH_NAME = "templatedepth.mat"
 
 
+RATIO_THRESH = 0.8
+
+
+def rootsift(des, eps=1e-12):
+    """
+    RootSIFT (Arandjelovic & Zisserman 2012): L1-normalise, then square root.
+    Euclidean distance between RootSIFT vectors is the Hellinger distance between
+    the original histograms, which compares SIFT descriptors better than plain L2.
+    The result has unit L2 norm, so distances lie in [0, sqrt(2)].
+    """
+    des = np.asarray(des, dtype=np.float32)
+    if len(des) == 0:
+        return des
+    des = np.maximum(des, 0)
+    return np.sqrt(des / (des.sum(axis=1, keepdims=True) + eps))
+
+
+def _unique_targets(i1, i2, d):
+    """Sort by distance and keep at most one match per target index."""
+    order = np.argsort(d, kind="stable")
+    i1, i2, d = i1[order], i2[order], d[order]
+    _, first = np.unique(i2, return_index=True)
+    first.sort()
+    return i1[first], i2[first], d[first]
+
+
+KNN_BATCH_SIZE = 512
+
+
+def knn_batched_two_way(des1, des2, mutual_check=True, batch_size=KNN_BATCH_SIZE):
+    """Exhaustive Euclidean k=2 search, optionally with reverse k=1.
+
+    Each distance block is reused for the reverse search, so each descriptor
+    pair is compared once. Float64 avoids most cancellation issues for very
+    similar RootSIFT descriptors. Ties are resolved by lowest index.
+    Peak distance storage is O(batch_size * len(des2)).
+    Returns squared forward distances, forward indices, reverse indices.
+    """
+    A = np.ascontiguousarray(des1, dtype=np.float64)
+    B = np.ascontiguousarray(des2, dtype=np.float64)
+    n, m = len(A), len(B)
+    if n == 0 or m < 2 or batch_size < 1:
+        raise ValueError("KNN needs a nonempty source, at least two targets and positive batch size")
+    an = np.einsum("ij,ij->i", A, A)
+    bn = np.einsum("ij,ij->i", B, B)
+    distances = np.empty((n, 2), dtype=np.float64)
+    indices = np.empty((n, 2), dtype=np.int64)
+    reverse = np.full(m, -1, dtype=np.int64) if mutual_check else None
+    reverse_dist = np.full(m, np.inf) if mutual_check else None
+    columns = np.arange(m)
+    for start in range(0, n, batch_size):
+        end = min(start + batch_size, n)
+        D = A[start:end] @ B.T
+        D *= -2.0
+        D += an[start:end, None]
+        D += bn[None, :]
+        np.maximum(D, 0.0, out=D)
+
+        if mutual_check:
+            # Nearest source for every target in this batch; update global best.
+            r = np.argmin(D, axis=0)
+            rd = D[r, columns]
+            better = rd < reverse_dist
+            reverse_dist[better] = rd[better]
+            reverse[better] = start + r[better]
+
+        # Two minima without sorting or allocating a full index matrix.
+        rows = np.arange(end - start)
+        first = np.argmin(D, axis=1)
+        distances[start:end, 0] = D[rows, first]
+        D[rows, first] = np.inf
+        second = np.argmin(D, axis=1)
+        distances[start:end, 1] = D[rows, second]
+        indices[start:end, 0] = first
+        indices[start:end, 1] = second
+    return distances, indices, reverse
+
+
+def match_descriptors(des1, des2, ratio_thresh=RATIO_THRESH, mutual_check=True,
+                      matcher=knn_batched_two_way):
+    """KNN, Lowe ratio test and optional mutual nearest neighbour.
+
+    Squared distances preserve the ratio test for nonnegative thresholds.
+    The returned match distances are Euclidean, as in the original matcher.
+    """
+    empty = np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0, np.float32)
+    if len(des1) == 0 or len(des2) < 2 or ratio_thresh <= 0:
+        return empty
+    d2, idx, back = matcher(des1, des2, mutual_check)
+    keep = d2[:, 0] < ratio_thresh ** 2 * d2[:, 1]
+    i1 = np.flatnonzero(keep)
+    i2 = idx[keep, 0]
+    d = np.sqrt(d2[keep, 0])
+    if mutual_check and len(i1):
+        agree = back[i2] == i1
+        i1, i2, d = i1[agree], i2[agree], d[agree]
+    return _unique_targets(i1, i2, d.astype(np.float32))
+
+
+def match_sift_features(pts1, des1, pts2, des2, ratio_thresh=RATIO_THRESH,
+                        mutual_check=True):
+    """Same interface as before: returns the matched points of both sets."""
+    if len(des1) < 4 or len(des2) < 4:
+        return np.empty((0, 2)), np.empty((0, 2))
+    i1, i2, _ = match_descriptors(des1, des2, ratio_thresh, mutual_check)
+    return pts1[i1], pts2[i2]
+
+
 # Images, depth, intrinsics
 def _as_uint8_image(rgb):
     """RGB uint8 image from an array or a file path. Files are read as BGR."""
     if isinstance(rgb, (str, os.PathLike)):
-        import cv2
         bgr = cv2.imread(os.fspath(rgb), cv2.IMREAD_COLOR)
         if bgr is None:
             raise IOError(f"could not read image {rgb}")
@@ -273,18 +356,15 @@ def extract_sift(rgb):
     """
     SIFT keypoints and RootSIFT descriptors.
 
-    Returns pts (N, 2) float64 as (u, v) and des (N, 128) float32. The
-    descriptor conversion is the one Part I uses, so the ratio threshold
-    travels with it.
+    Returns pts (N, 2) float64 as (u, v) and des (N, 128) float32.
     """
-    import cv2
     im = _as_uint8_image(rgb)
     sift = cv2.SIFT_create()
     kp, des = sift.detectAndCompute(im, None)
     if des is None or len(kp) == 0:
         return np.zeros((0, 2)), np.zeros((0, 128), np.float32)
     pts = np.array([k.pt for k in kp], dtype=np.float64)
-    return pts, part1.rootsift(des)
+    return pts, rootsift(des)
 
 
 def match_3d_report(rgb1, depth1, K1, rgb2, depth2, K2, *,
@@ -305,7 +385,7 @@ def match_3d_report(rgb1, depth1, K1, rgb2, depth2, K2, *,
     both) and n_correspondences.
     """
     if ratio_thresh is None:
-        ratio_thresh = part1.RATIO_THRESH
+        ratio_thresh = RATIO_THRESH
 
     depth1, K1_file = _as_depth(depth1)
     depth2, K2_file = _as_depth(depth2)
@@ -339,7 +419,7 @@ def match_3d_report(rgb1, depth1, K1, rgb2, depth2, K2, *,
 
     pts1, des1 = features1
     pts2, des2 = features2
-    uv1, uv2 = part1.match_sift_features(
+    uv1, uv2 = match_sift_features(
         pts1, des1, pts2, des2,
         ratio_thresh=ratio_thresh, mutual_check=mutual_check,
     )

@@ -1,20 +1,7 @@
-"""
-pointcloud.py — dense back-projection, depth cleaning, normals, voxel fusion, PLY.
+"""Clean and back-project depth images, estimate normals and fuse clouds on a voxel grid.
 
-Everything here is plain numpy (plus scipy's cKDTree for neighbour search).
-No point-cloud library is used: the delivery rules forbid packages that
-compute 3D transformations or remove outliers for us.
-
-Conventions
------------
-* Depth images are converted once to float32 metres with NaN for every
-  invalid pixel (missing, zero, sentinel, saturated, out of range, flying
-  pixel at a depth edge). Nothing invalid is ever back-projected.
-* Pixel (u, v) = (column, row). Camera frame: x right, y down, z forward.
-* A rigid transform (R, T) maps frame points into the reference frame:
-      X_ref = R @ X_frame + T          T shaped (3, 1)
-  For (N, 3) arrays this is  X @ R.T + T.ravel().
-"""
+Depth is in metres with NaN for invalid pixels. Pixel (u, v) is (column, row).
+Camera axes point right, down and forward."""
 
 import numpy as np
 from scipy.spatial import cKDTree

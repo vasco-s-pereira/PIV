@@ -1,39 +1,7 @@
-"""
-icp.py — Iterative Closest Point refinement of a rigid transform (Part II).
+"""Refine a source-to-target rigid transform with point-to-point or point-to-plane ICP.
 
-The RANSAC estimate from the SIFT correspondences is a good starting point,
-but it only uses a few hundred points. ICP refines it on the dense clouds:
-
-    repeat
-        1. move the source cloud with the current (R, T)
-        2. pair every moved point with its nearest target point (k-d tree)
-        3. throw away pairs that are too far apart (they are not the same
-           surface: occlusions, parts seen by only one frame)
-        4. solve for the small rigid motion that best explains the pairs
-        5. compose it with (R, T)
-    until the motion is negligible
-
-Two error metrics are implemented:
-
-  point_to_point   minimise ||R p + T - q||^2 — closed form, with the same
-                   SVD Procrustes as RANSAC (registration.procrustes).
-  point_to_plane   minimise (n_q . (R p + T - q))^2 — only the distance along
-                   the target normal counts, so points may slide along the
-                   surface. Converges in far fewer iterations on real scenes.
-                   Solved by linearising the rotation (small angle) and a
-                   6x6 least-squares system, then using the exact rotation.
-
-Optional feature terms: the RANSAC inlier correspondences can be added as
-point-to-point residuals. On a flat wall the dense term cannot see a slide
-along the wall (every position fits the plane equally well); the matched
-features can. Both terms have the same units and similar noise (depth noise),
-so they are added with weight 1.
-
-Convention (same as registration.py and main2.py):
-    X_target = R @ X_source + T        T shaped (3, 1), metres
-
-Allowed tools only: numpy, scipy.spatial.cKDTree for the nearest neighbours.
-"""
+Optional feature matches constrain motion along planar surfaces. Translation
+is a (3, 1) vector in metres."""
 
 import numpy as np
 from scipy.spatial import cKDTree
