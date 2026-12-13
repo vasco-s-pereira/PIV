@@ -1,8 +1,12 @@
 # V9+ : full-clip tests and three robustness changes (Sofia, 6 Dec; consensus fixed 8 Dec)
 
-This folder is Luís's V9 (repo commit 93ada61) with small, **opt-in** changes. Without the new flags
-it reproduces V9 exactly (checked: identical anchors, path and held-out errors on clip4 and clip6).
-`v9_improvements.patch` shows every changed line against V9.
+This folder is Luís's V9 (repo commit 93ada61) with the V9+ propagation changes.
+`--consensus` is now the default: on the 8 Dec measurements it is what fixes clip4
+(held-out P95 22 px to 7 px, same-ID jumps 60 to 32) and it does not change the clip6 path.
+`--no-consensus` restores the original V9 path. `--blend` stays off (0). It is temporal
+smoothing, and handoff.md says not to hide a wrong fit that way.
+`court_overlay.mp4` is not in this checkout, so this default follows those measurements
+rather than a new viewing of the overlay. `v9_improvements.patch` shows the earlier diff against V9.
 
 ## 1. What the full clips showed (original V9)
 
@@ -73,6 +77,6 @@ Notes on the measures:
 
 ## 4. Suggested next steps
 
-1. Make `--consensus` the default once Luís and Vasco have checked the overlays (clip4 `court_overlay.mp4`); decide as a group whether `--blend` fits the "no smoothing" rule in handoff.md.
-2. Centre-court calibration is still the weak point: a centre-circle/midline-specific hypothesis, or a score that ignores painted logos, would let centre views produce correct anchors of their own.
-3. Label 10–20 landmark points on clip4 (as `landmarks_clip6.csv` does for clip6) to get an absolute error instead of plausibility checks.
+1. Done (13 Dec): `--consensus` is the default and `--blend` stays off. Pass `--no-consensus` to reproduce original V9.
+2. Centre-court anchors: `calibration.py` now detects the centre circle (full circle crossed by the midcourt line, radius consistent with the sideline spacing) and drops hypotheses that miss it. A key-shaped logo at midcourt is no longer a legal anchor. Checked on synthetic rectified frames (`test_centre_circle.py`), not yet on clip4, because that clip is not in this checkout.
+3. Still open: label 10–20 landmark points on clip4, including centre court and frames 800–875, in the same columns as `landmarks_clip6.csv`. Do not invent them, and do not feed them into the fitter. Score with `evaluate_markings.py` once `homographies.npz` exists.

@@ -1,0 +1,662 @@
+{
+  "1": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      1
+    ]
+  },
+  "16": {
+    "score": 0.3693004480889548,
+    "visible_fraction": 0.2791281792378596,
+    "edge_support": 0.7863528406089564,
+    "groups": 8,
+    "supported_span_m": [
+      14.927515622948398,
+      10.0584
+    ],
+    "hypotheses": 1144,
+    "kind": "line_intersections",
+    "centre_circles": 3,
+    "seconds": 0.47040729299988016,
+    "depth_per_court_m": [
+      0.7258384558485775,
+      0.6849473755224831
+    ],
+    "used_frames": [
+      16
+    ]
+  },
+  "31": {
+    "score": 0.3325139239592091,
+    "visible_fraction": 0.24141906394715476,
+    "edge_support": 0.7151400919725415,
+    "groups": 8,
+    "supported_span_m": [
+      16.251730718532528,
+      10.86
+    ],
+    "hypotheses": 821,
+    "kind": "line_intersections",
+    "centre_circles": 1,
+    "seconds": 0.36905548099821317,
+    "depth_per_court_m": [
+      0.746813654952027,
+      0.8658058534609755
+    ],
+    "used_frames": [
+      31
+    ]
+  },
+  "46": {
+    "score": 0.26074079126376365,
+    "visible_fraction": 0.35377589618064187,
+    "edge_support": 0.47428787969308733,
+    "groups": 8,
+    "supported_span_m": [
+      15.22847359921752,
+      13.62
+    ],
+    "hypotheses": 1934,
+    "kind": "line_intersections",
+    "centre_circles": 4,
+    "seconds": 0.5748808230018767,
+    "depth_per_court_m": [
+      0.6056331358823969,
+      0.7698844205831447
+    ],
+    "used_frames": [
+      46
+    ]
+  },
+  "61": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      61
+    ]
+  },
+  "76": {
+    "score": 0.31103472229026485,
+    "visible_fraction": 0.22610068642263104,
+    "edge_support": 0.771078013399579,
+    "groups": 7,
+    "supported_span_m": [
+      14.209515569243875,
+      11.355419292437308
+    ],
+    "hypotheses": 1119,
+    "kind": "line_intersections",
+    "centre_circles": 4,
+    "seconds": 0.39880589700260316,
+    "depth_per_court_m": [
+      0.8348019693353816,
+      0.7921312465976169
+    ],
+    "used_frames": [
+      76
+    ]
+  },
+  "91": {
+    "score": 0.39397624114110524,
+    "visible_fraction": 0.2275791967976277,
+    "edge_support": 0.9085878249855218,
+    "groups": 9,
+    "supported_span_m": [
+      13.686543935413521,
+      12.147117432372184
+    ],
+    "hypotheses": 851,
+    "kind": "line_intersections",
+    "centre_circles": 1,
+    "seconds": 0.3263465730015014,
+    "depth_per_court_m": [
+      0.7412929605781166,
+      0.5937663124700647
+    ],
+    "used_frames": [
+      91
+    ]
+  },
+  "106": {
+    "score": 0.42423354748628617,
+    "visible_fraction": 0.27911941347732006,
+    "edge_support": 0.9550499869364003,
+    "groups": 9,
+    "supported_span_m": [
+      15.770197956501937,
+      13.74
+    ],
+    "hypotheses": 3387,
+    "kind": "line_intersections",
+    "centre_circles": 3,
+    "seconds": 0.7564643200021237,
+    "depth_per_court_m": [
+      0.786221975236655,
+      0.6041827405345492
+    ],
+    "used_frames": [
+      106
+    ]
+  },
+  "121": {
+    "score": 0.10431558670297258,
+    "visible_fraction": 0.22407685373665032,
+    "edge_support": 0.23152416412545065,
+    "groups": 5,
+    "supported_span_m": [
+      16.15334457895502,
+      6.406338154596089
+    ],
+    "hypotheses": 11246,
+    "kind": "centre_circle",
+    "centre_circles": 2,
+    "seconds": 1.518318246002309,
+    "depth_per_court_m": [
+      0.8036330638829128,
+      1.0826622134179185
+    ],
+    "used_frames": [
+      121
+    ]
+  },
+  "136": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      136
+    ]
+  },
+  "151": {
+    "score": 0.22982478351153043,
+    "visible_fraction": 0.2316838658656784,
+    "edge_support": 0.5479782433273418,
+    "groups": 7,
+    "supported_span_m": [
+      11.990919578955022,
+      10.619999771118163
+    ],
+    "hypotheses": 506,
+    "kind": "line_intersections",
+    "centre_circles": 2,
+    "seconds": 0.2545600220000779,
+    "depth_per_court_m": [
+      0.9949561529897207,
+      0.7454582228021165
+    ],
+    "used_frames": [
+      151
+    ]
+  },
+  "166": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      166
+    ]
+  },
+  "181": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      181
+    ]
+  },
+  "196": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      196
+    ]
+  },
+  "211": {
+    "score": 0.4279071910625627,
+    "visible_fraction": 0.23942013145263638,
+    "edge_support": 0.9946156716939056,
+    "groups": 8,
+    "supported_span_m": [
+      9.450080454850397,
+      13.932458666753224
+    ],
+    "hypotheses": 536,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.2562593709990324,
+    "depth_per_court_m": [
+      0.8104253373523507,
+      0.6197246541746972
+    ],
+    "used_frames": [
+      211
+    ]
+  },
+  "226": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      226
+    ]
+  },
+  "241": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      241
+    ]
+  },
+  "256": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      256
+    ]
+  },
+  "271": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      271
+    ]
+  },
+  "286": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      286
+    ]
+  },
+  "301": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      301
+    ]
+  },
+  "316": {
+    "error": "No valid line-intersection hypotheses",
+    "used_frames": [
+      316
+    ]
+  },
+  "331": {
+    "score": 0.28247215143460835,
+    "visible_fraction": 0.24364746658224826,
+    "edge_support": 0.6638857701776788,
+    "groups": 9,
+    "supported_span_m": [
+      14.325599340820311,
+      12.419999813470314
+    ],
+    "hypotheses": 117,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.2071572280001419,
+    "depth_per_court_m": [
+      0.5500145720976641,
+      0.6600463172076705
+    ],
+    "used_frames": [
+      331
+    ]
+  },
+  "346": {
+    "score": 0.22855201539963946,
+    "visible_fraction": 0.2082018854240687,
+    "edge_support": 0.5630701051223113,
+    "groups": 6,
+    "supported_span_m": [
+      12.038319050764837,
+      10.607551214954075
+    ],
+    "hypotheses": 148,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.21005947000230663,
+    "depth_per_court_m": [
+      0.8257282436306267,
+      0.5933110968261102
+    ],
+    "used_frames": [
+      346
+    ]
+  },
+  "361": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      361
+    ]
+  },
+  "376": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      376
+    ]
+  },
+  "391": {
+    "score": 0.26963979147236067,
+    "visible_fraction": 0.18198902095758682,
+    "edge_support": 0.6673274127147418,
+    "groups": 6,
+    "supported_span_m": [
+      13.36253414634897,
+      13.256503116029736
+    ],
+    "hypotheses": 365,
+    "kind": "line_intersections",
+    "centre_circles": 3,
+    "seconds": 0.21938877700085868,
+    "depth_per_court_m": [
+      0.7449251394326446,
+      0.5195790253846637
+    ],
+    "used_frames": [
+      391
+    ]
+  },
+  "406": {
+    "score": 0.2510761282208594,
+    "visible_fraction": 0.36189990622692164,
+    "edge_support": 0.4956651654446484,
+    "groups": 9,
+    "supported_span_m": [
+      20.946675148330815,
+      15.239999771118164
+    ],
+    "hypotheses": 1122,
+    "kind": "line_intersections",
+    "centre_circles": 3,
+    "seconds": 0.35689825100052985,
+    "depth_per_court_m": [
+      0.5394317111130968,
+      0.6504085240394808
+    ],
+    "used_frames": [
+      406
+    ]
+  },
+  "421": {
+    "score": 0.3248219976254118,
+    "visible_fraction": 0.20937426731026917,
+    "edge_support": 0.7587188820333244,
+    "groups": 7,
+    "supported_span_m": [
+      15.409048384978993,
+      12.180000000000001
+    ],
+    "hypotheses": 920,
+    "kind": "line_intersections",
+    "centre_circles": 1,
+    "seconds": 0.35166465600195806,
+    "depth_per_court_m": [
+      0.8588534326043668,
+      0.7126603783516751
+    ],
+    "used_frames": [
+      421
+    ]
+  },
+  "436": {
+    "score": 0.4112467776217341,
+    "visible_fraction": 0.2783197368159541,
+    "edge_support": 0.8929197410186455,
+    "groups": 9,
+    "supported_span_m": [
+      14.528171507101769,
+      13.4767447964119
+    ],
+    "hypotheses": 911,
+    "kind": "line_intersections",
+    "centre_circles": 3,
+    "seconds": 0.4063702999992529,
+    "depth_per_court_m": [
+      0.7822826047913445,
+      0.6715870710821783
+    ],
+    "used_frames": [
+      436
+    ]
+  },
+  "451": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      451
+    ]
+  },
+  "466": {
+    "score": 0.3897684734434593,
+    "visible_fraction": 0.24925631243595583,
+    "edge_support": 0.9208230657926104,
+    "groups": 9,
+    "supported_span_m": [
+      14.234935194277323,
+      13.331456693919069
+    ],
+    "hypotheses": 1169,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.38640346600004705,
+    "depth_per_court_m": [
+      0.8014717498713877,
+      0.6717101699130177
+    ],
+    "used_frames": [
+      466
+    ]
+  },
+  "481": {
+    "score": 0.29594371433769373,
+    "visible_fraction": 0.45394600775970834,
+    "edge_support": 0.5259311368440345,
+    "groups": 12,
+    "supported_span_m": [
+      28.289250000000003,
+      12.941250297032779
+    ],
+    "hypotheses": 1445,
+    "kind": "line_intersections",
+    "centre_circles": 1,
+    "seconds": 0.4175696929996775,
+    "depth_per_court_m": [
+      0.6025156217406888,
+      0.721501070853482
+    ],
+    "used_frames": [
+      481
+    ]
+  },
+  "496": {
+    "score": 0.40935768334117334,
+    "visible_fraction": 0.24001387582171305,
+    "edge_support": 0.9928369600300371,
+    "groups": 8,
+    "supported_span_m": [
+      10.894678740942178,
+      14.325600000000001
+    ],
+    "hypotheses": 304,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.29023572399819386,
+    "depth_per_court_m": [
+      0.8186621062615972,
+      0.6946491214461645
+    ],
+    "used_frames": [
+      496
+    ]
+  },
+  "511": {
+    "score": 0.2810375230214484,
+    "visible_fraction": 0.2769348170401275,
+    "edge_support": 0.6001574707086511,
+    "groups": 9,
+    "supported_span_m": [
+      8.655876446652279,
+      15.239999771118164
+    ],
+    "hypotheses": 1333,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.42047563699816237,
+    "depth_per_court_m": [
+      1.0859334569676136,
+      0.7114998735839603
+    ],
+    "used_frames": [
+      511
+    ]
+  },
+  "526": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      526
+    ]
+  },
+  "541": {
+    "score": 0.20286939798090736,
+    "visible_fraction": 0.20842352016852295,
+    "edge_support": 0.5641203576288999,
+    "groups": 6,
+    "supported_span_m": [
+      12.038319050764837,
+      12.9
+    ],
+    "hypotheses": 246,
+    "kind": "line_intersections",
+    "centre_circles": 2,
+    "seconds": 0.31575017900104285,
+    "depth_per_court_m": [
+      0.8759163164906615,
+      0.7592322131187899
+    ],
+    "used_frames": [
+      541
+    ]
+  },
+  "556": {
+    "score": 0.3228527531025526,
+    "visible_fraction": 0.32577937082813424,
+    "edge_support": 0.6038057876588468,
+    "groups": 10,
+    "supported_span_m": [
+      8.836824819428017,
+      15.239999771118164
+    ],
+    "hypotheses": 197,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.26270277300136513,
+    "depth_per_court_m": [
+      0.7634513701455665,
+      0.7955252443043971
+    ],
+    "used_frames": [
+      556
+    ]
+  },
+  "571": {
+    "score": 0.2098669636922793,
+    "visible_fraction": 0.2409229145653443,
+    "edge_support": 0.497087579042205,
+    "groups": 8,
+    "supported_span_m": [
+      18.421315255780343,
+      12.33326401953796
+    ],
+    "hypotheses": 673,
+    "kind": "centre_circle",
+    "centre_circles": 1,
+    "seconds": 0.34097200899850577,
+    "depth_per_court_m": [
+      0.6484350963348333,
+      0.5486036329618031
+    ],
+    "used_frames": [
+      571
+    ]
+  },
+  "586": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      586
+    ]
+  },
+  "601": {
+    "score": 0.3061463653007203,
+    "visible_fraction": 0.2812753316547448,
+    "edge_support": 0.5754665717907659,
+    "groups": 9,
+    "supported_span_m": [
+      8.832534202426704,
+      15.239999771118164
+    ],
+    "hypotheses": 346,
+    "kind": "line_intersections",
+    "centre_circles": 0,
+    "seconds": 0.2915293760015629,
+    "depth_per_court_m": [
+      0.9078545328971366,
+      0.6594503696491988
+    ],
+    "used_frames": [
+      601
+    ]
+  },
+  "616": {
+    "score": 0.12890537873512564,
+    "visible_fraction": 0.2903107550840576,
+    "edge_support": 0.2420820392677285,
+    "groups": 6,
+    "supported_span_m": [
+      16.154399340820312,
+      14.325600000000001
+    ],
+    "hypotheses": 278,
+    "kind": "centre_circle",
+    "centre_circles": 3,
+    "seconds": 0.28069434500139323,
+    "depth_per_court_m": [
+      0.5515611128383949,
+      0.7597799415267558
+    ],
+    "used_frames": [
+      616
+    ]
+  },
+  "631": {
+    "score": 0.2804400990467761,
+    "visible_fraction": 0.2705448792166917,
+    "edge_support": 0.5830414497296375,
+    "groups": 7,
+    "supported_span_m": [
+      16.673071885309298,
+      13.62
+    ],
+    "hypotheses": 446,
+    "kind": "line_intersections",
+    "centre_circles": 1,
+    "seconds": 0.2888865139975678,
+    "depth_per_court_m": [
+      0.5179754766766792,
+      0.6154671100404032
+    ],
+    "used_frames": [
+      631
+    ]
+  },
+  "646": {
+    "error": "Insufficient visible court marking support",
+    "used_frames": [
+      646
+    ]
+  },
+  "651": {
+    "score": 0.27562407879466244,
+    "visible_fraction": 0.24840022863593175,
+    "edge_support": 0.6428879797976325,
+    "groups": 8,
+    "supported_span_m": [
+      18.11767017140108,
+      11.040463025746924
+    ],
+    "hypotheses": 207,
+    "kind": "line_intersections",
+    "centre_circles": 3,
+    "seconds": 0.26213740599996527,
+    "depth_per_court_m": [
+      0.6196187839574819,
+      0.8080530388029101
+    ],
+    "used_frames": [
+      651
+    ]
+  }
+}

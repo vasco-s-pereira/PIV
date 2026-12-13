@@ -1,0 +1,80 @@
+{
+  "frames": 651,
+  "registered": 651,
+  "anchors_attempted": 45,
+  "anchors_accepted": 26,
+  "selection": "path",
+  "window": 0,
+  "direct_links": 2819,
+  "anchor_switches": [
+    {
+      "frame": 1,
+      "anchor": 16
+    },
+    {
+      "frame": 53,
+      "anchor": 91
+    },
+    {
+      "frame": 151,
+      "anchor": 211
+    },
+    {
+      "frame": 272,
+      "anchor": 331
+    },
+    {
+      "frame": 371,
+      "anchor": 391
+    },
+    {
+      "frame": 410,
+      "anchor": 421
+    },
+    {
+      "frame": 429,
+      "anchor": 436
+    },
+    {
+      "frame": 466,
+      "anchor": 496
+    },
+    {
+      "frame": 554,
+      "anchor": 601
+    }
+  ],
+  "relative": {
+    "frames": 651,
+    "pairs": 215,
+    "points": 31317,
+    "median_px": 0.36109859098752967,
+    "p95_px": 20.872300127914965
+  },
+  "court_relative": {
+    "all": {
+      "pairs": 215,
+      "points": 31317,
+      "median_m": 0.019304126708909644,
+      "p95_m": 0.9252902881584865
+    },
+    "across_switch": {
+      "pairs": 21,
+      "points": 2734,
+      "median_m": 1.300563048737113,
+      "p95_m": 23.532553902694072
+    }
+  },
+  "blend": 0,
+  "scale_consensus": null,
+  "path": {},
+  "times_s": {
+    "read_rgb": 2.626499874997535,
+    "plane_masks": 10.528849394002464,
+    "sift": 14.796834542001307,
+    "calibrate_anchors": 4.992912060999515,
+    "propagate": 36.808341030999145,
+    "export": 9.060004890998243
+  },
+  "wall_s": 80.86470618199746
+}
