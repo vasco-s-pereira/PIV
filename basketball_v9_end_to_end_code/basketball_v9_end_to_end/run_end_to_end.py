@@ -38,8 +38,7 @@ def main():
     p.add_argument("--radius", type=int, default=60)
     p.add_argument("--tolerance", type=float, default=.22)
     p.add_argument("--blend", type=int, default=0, help="Cross-fade half-width at reference switches (0 = original V9)")
-    p.add_argument("--consensus", action=argparse.BooleanOptionalAction, default=True,
-                   help="Drop anchors that disagree with their neighbours. On by default; --no-consensus is original V9")
+    p.add_argument("--consensus", action="store_true", help="Multi-frame anchor consensus + long-range links")
     p.add_argument("--scale-consensus", type=float, default=0, help="Depth-scale consensus tolerance, e.g. 0.2 (0 = original V9)")
     p.add_argument("--no-graphics", action="store_true")
     p.add_argument("--no-video", action="store_true")
@@ -88,8 +87,8 @@ def main():
         cal = out/"calibration"
         cmd = [sys.executable, here/"run_v9.py", clip, cal, "--workers", a.workers,
                "--anchor-step", a.anchor_step, "--radius", a.radius, "--tolerance", a.tolerance,
-               "--blend", a.blend, "--scale-consensus", a.scale_consensus,
-               "--consensus" if a.consensus else "--no-consensus"]
+               "--blend", a.blend, "--scale-consensus", a.scale_consensus]
+        if a.consensus: cmd += ["--consensus"]
         if a.limit is not None: cmd += ["--limit", a.limit]
         if a.no_graphics: cmd += ["--no-graphics"]
         if a.no_video: cmd += ["--no-video"]
