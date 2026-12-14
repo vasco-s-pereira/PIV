@@ -13,35 +13,22 @@ from itertools import combinations
 import numpy as np
 import scipy.io as sio
 from scipy.optimize import least_squares
-from scipy.spatial import cKDTree
 
 
 # ------------------------------------------------------------------------------
 # Tunable parameters
 # ------------------------------------------------------------------------------
-RATIO_THRESH = 0.8          # Lowe ratio test (on RootSIFT; 0.8 tested on the synthetic set)
+RATIO_THRESH = 0.8          # Lowe ratio test
 RANSAC_THRESH = 3.5         # inlier threshold (px, symmetric transfer error)
 MIN_MATCHES = 12            # matches needed before even running RANSAC
 MIN_INLIERS_DIRECT = 15     # inliers needed to accept a direct estimate
 MIN_INLIERS_SEQ = 12        # inliers needed to accept a sequential estimate
 MIN_SPAN = (0.30, 0.20)     # inliers must spread over this fraction of the frame
-                            # Require spatially distributed correspondences.
 AREA_RANGE = (0.05, 20.0)   # allowed warped-frame area / frame area
 GATE_PX = 60.0              # max disagreement direct vs sequential (px in reference)
 STRONG_INLIERS = 80         # a direct estimate this strong may override the gate (drift correction) ...
 STRONG_MAX_FRAC = 0.25      # ... but only within this fraction of the frame size: a larger jump is not
                             # drift but a false match (mirror-symmetric court ends, repeated boards)
-GUIDED_RADIUS = 3.0         # px: window of the 2nd matching pass, around the pair's own H.
-                            # Keep it below RANSAC_THRESH: at 4 px, near-miss wrong matches
-                            # (3-3.5 px off) got in as inliers and biased 2 frames by ~6 px
-
-
-CUT_RATIO = 0.25            # cut: inliers to the previous frame below this fraction of the
-CUT_WINDOW = 15             #      median over the last CUT_WINDOW tracked frames
-CUT_MIN_HISTORY = 5         #      (needs this many tracked frames before it can fire)
-REANCHOR_FRAC = 0.4         # re-anchor after a cut: direct inliers >= this x median while tracking
-CONFIRM_PX = 10.0           # re-anchor: two consecutive candidates must agree within this
-
 
 # ------------------------------------------------------------------------------
 # 1. DLT with Hartley normalisation
@@ -233,7 +220,7 @@ def refine_homography(H0, pts_src, pts_dst):
     Levenberg-Marquardt on the symmetric transfer error. The residual vector
     holds the x and y components of both the forward and backward errors
     (4N values), so the cost is smooth. Used on RANSAC inliers only.
-    The result is kept only if the mean error actually decreases.
+    Keep the result only if the mean squared symmetric error decreases.
     """
     if len(pts_src) < 4 or abs(H0[2, 2]) < 1e-10:
         return H0
@@ -259,8 +246,8 @@ def refine_homography(H0, pts_src, pts_dst):
     H = np.append(res.x, 1.0).reshape(3, 3)
     if not is_valid_homography(H):
         return H0
-    before = np.mean(symmetric_transfer_error(H0, pts_src, pts_dst))
-    after = np.mean(symmetric_transfer_error(H, pts_src, pts_dst))
+    before = np.mean(symmetric_transfer_error(H0, pts_src, pts_dst) ** 2)
+    after = np.mean(symmetric_transfer_error(H, pts_src, pts_dst) ** 2)
     return H if after < before else H0
 
 
@@ -280,7 +267,7 @@ def ransac_homography(pts_src, pts_dst, max_iters=2000, threshold=3.0,
         5. keep the model with the most inliers (ties: smaller total error)
         6. shrink the number of iterations needed:
                N = log(1 - confidence) / log(1 - w^4),  w = inlier ratio so far
-    Finally H is re-estimated with the DLT on all inliers, refined with LM, and
+    Iteratively refit DLT on all accepted inliers. LM uses the last fit and
     the inliers are recomputed with the final H.
 
     Returns (H, inlier_mask). H is None if fewer than `min_inliers` inliers
@@ -327,27 +314,23 @@ def ransac_homography(pts_src, pts_dst, max_iters=2000, threshold=3.0,
     if best_n < min_inliers:
         return None, best_mask
 
-    # Refitting can recover additional inliers. Keep only consensus improvements.
-    for _ in range(3):
-        candidate = dlt_homography(pts_src[best_mask], pts_dst[best_mask])
-        if not is_valid_homography(candidate):
-            break
-        errors = symmetric_transfer_error(candidate, pts_src, pts_dst)
+    # Each mask has a deterministic DLT fit. Strict score improvement prevents cycles.
+    while True:
+        src_in, dst_in = pts_src[best_mask], pts_dst[best_mask]
+        H = dlt_homography(src_in, dst_in)
+        if not is_valid_homography(H):
+            return None, best_mask
+        errors = symmetric_transfer_error(H, pts_src, pts_dst)
         mask = errors < threshold
+        if np.array_equal(mask, best_mask):
+            break
         count = int(mask.sum())
         cost = float(np.minimum(errors ** 2, threshold ** 2).sum())
-        if count < best_n or (count == best_n and cost >= best_cost):
+        if not (count > best_n or (count == best_n and cost < best_cost)):
             break
-        unchanged = np.array_equal(mask, best_mask)
         best_mask, best_n, best_cost = mask, count, cost
-        if unchanged:
-            break
 
-    # final least-squares fit on all inliers, then non-linear refinement
-    src_in, dst_in = pts_src[best_mask], pts_dst[best_mask]
-    H = dlt_homography(src_in, dst_in)
-    if not is_valid_homography(H):
-        return None, best_mask
+    # H already fits all points in the last accepted mask.
     H = refine_homography(H, src_in, dst_in)
 
     mask = symmetric_transfer_error(H, pts_src, pts_dst) < threshold
@@ -464,8 +447,7 @@ def knn_batched_two_way(des1, des2, mutual_check=True, batch_size=KNN_BATCH_SIZE
     return distances, indices, reverse
 
 
-def match_descriptors(des1, des2, ratio_thresh=RATIO_THRESH, mutual_check=True,
-                      matcher=knn_batched_two_way):
+def match_descriptors(des1, des2, ratio_thresh=RATIO_THRESH, mutual_check=True):
     """KNN, Lowe ratio test and optional mutual nearest neighbour.
 
     Squared distances preserve the ratio test for nonnegative thresholds.
@@ -474,7 +456,7 @@ def match_descriptors(des1, des2, ratio_thresh=RATIO_THRESH, mutual_check=True,
     empty = np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0, np.float32)
     if len(des1) == 0 or len(des2) < 2 or ratio_thresh <= 0:
         return empty
-    d2, idx, back = matcher(des1, des2, mutual_check)
+    d2, idx, back = knn_batched_two_way(des1, des2, mutual_check)
     keep = d2[:, 0] < ratio_thresh ** 2 * d2[:, 1]
     i1 = np.flatnonzero(keep)
     i2 = idx[keep, 0]
@@ -483,89 +465,6 @@ def match_descriptors(des1, des2, ratio_thresh=RATIO_THRESH, mutual_check=True,
         agree = back[i2] == i1
         i1, i2, d = i1[agree], i2[agree], d[agree]
     return _unique_targets(i1, i2, d.astype(np.float32))
-
-
-def match_sift_features(pts1, des1, pts2, des2, ratio_thresh=RATIO_THRESH,
-                        mutual_check=True):
-    """Same interface as before: returns the matched points of both sets."""
-    if len(des1) < 4 or len(des2) < 4:
-        return np.empty((0, 2)), np.empty((0, 2))
-    i1, i2, _ = match_descriptors(des1, des2, ratio_thresh, mutual_check)
-    return pts1[i1], pts2[i2]
-
-
-def match_guided(pts1, des1, pts2, des2, H_pred, radius=GUIDED_RADIUS,
-                 ratio_thresh=RATIO_THRESH, max_candidates=16):
-    """
-    Guided matching: point i of set 1 may only match points of set 2 that lie within
-    `radius` pixels of H_pred(i). Inside that window the ratio test only compares
-    plausible candidates, so repeated structures (whose second neighbour is
-    another near-identical feature) are no longer thrown away.
-
-    H_pred must be GOOD (error well below `radius`): use the H of the same frame
-    pair (see match_two_pass). With a stale prediction, e.g. the previous frame's H
-    while the camera moves ~30 px/frame, the window misses the true match and picks
-    wrong neighbours that are all pulled towards the prediction: a false consensus
-    that RANSAC may accept (25-60 px errors in the synthetic test).
-    """
-    empty = np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0, np.float32)
-    if len(des1) == 0 or len(des2) == 0 or H_pred is None:
-        return empty
-    pred = apply_homography(H_pred, pts1)
-    valid = np.flatnonzero(np.isfinite(pred).all(axis=1))
-    if len(valid) == 0:
-        return empty
-    k = int(min(max_candidates, len(pts2)))
-    _, cand = cKDTree(pts2).query(pred[valid], k=k, distance_upper_bound=radius, workers=-1)
-    cand = np.asarray(cand).reshape(len(valid), k)
-    missing = cand >= len(pts2)                               # no neighbour inside the radius
-    has_any = ~missing[:, 0]
-    valid, cand, missing = valid[has_any], cand[has_any], missing[has_any]
-    if len(valid) == 0:
-        return empty
-
-    a = des1[valid][:, None, :]                               # (n,1,128)
-    b = des2[np.where(missing, 0, cand)]                      # (n,k,128)
-    d = np.sqrt(np.maximum(((a - b) ** 2).sum(-1), 0)).astype(np.float32)
-    d[missing] = np.inf
-    order = np.argsort(d, axis=1)
-    rows = np.arange(len(valid))
-    d1 = d[rows, order[:, 0]]
-    d2 = d[rows, order[:, 1]] if k >= 2 else np.full(len(valid), np.inf, np.float32)
-    keep = d1 < ratio_thresh * d2                             # one candidate only: d2 = inf
-    return _unique_targets(valid[keep], cand[rows[keep], order[keep, 0]], d1[keep])
-
-
-def match_two_pass(cur, ref, estimate, min_matches=MIN_MATCHES, matcher=knn_batched_two_way):
-    """
-    Two-pass matching (guided matching, Hartley & Zisserman):
-        1. global matching -> estimate -> H0
-        2. guided matching in a GUIDED_RADIUS window around H0 of this same pair
-           -> estimate -> H1 (kept only if it has at least as many inliers as H0)
-    estimate(src, dst) -> (H or None, inlier_mask).
-    Returns (H, inliers, src, dst); H is None if the first pass fails.
-    """
-    (p1, d1), (p2, d2) = cur, ref
-    i1, i2, _ = match_descriptors(d1, d2, matcher=matcher)
-    if len(i1) < min_matches:
-        return None, np.zeros(len(i1), bool), p1[i1], p2[i2]
-    src, dst = p1[i1], p2[i2]
-    H0, inl0 = estimate(src, dst)
-    if H0 is None:
-        return None, inl0, src, dst
-
-    j1, j2, _ = match_guided(p1, d1, p2, d2, H0)
-    if len(j1) >= min_matches:
-        H1, inl1 = estimate(p1[j1], p2[j2])
-        if H1 is not None and inl1.sum() >= inl0.sum():
-            error0 = symmetric_transfer_error(H0, src, dst)
-            error1 = symmetric_transfer_error(H1, src, dst)
-            # Compare on the same original matches to avoid guided-selection bias.
-            cost0 = np.minimum(error0 ** 2, RANSAC_THRESH ** 2).sum()
-            cost1 = np.minimum(error1 ** 2, RANSAC_THRESH ** 2).sum()
-            if cost1 <= cost0 and (error1 < RANSAC_THRESH).sum() >= inl0.sum():
-                return H1, inl1, p1[j1], p2[j2]
-    return H0, inl0, src, dst
 
 
 def image_size(path):
@@ -656,32 +555,26 @@ def missing_outputs(out_dir, frames):
 # ------------------------------------------------------------------------------
 # 6. Tracking helpers
 # ------------------------------------------------------------------------------
-def estimate_pair(cur, ref, extent, min_inliers, matcher=knn_batched_two_way):
+def estimate_pair(cur, ref, extent, min_inliers):
     """
-    Homography cur -> ref from two-pass SIFT matching + RANSAC.
+    Homography cur -> ref from single-pass SIFT matching + RANSAC.
     Returns (H, n_inliers), or (None, 0) if matches are too few, RANSAC fails,
     or the inliers are bunched in one place (poor spatial support).
     """
     if cur[1] is None or ref[1] is None:
         return None, 0
-    estimate = lambda s, d: ransac_homography(s, d, threshold=RANSAC_THRESH,
-                                              min_inliers=min_inliers)
-    H, inl, src, _ = match_two_pass(cur, ref, estimate, matcher=matcher)
+    i, j, _ = match_descriptors(cur[1], ref[1])
+    if len(i) < MIN_MATCHES:
+        return None, 0
+    src, dst = cur[0][i], ref[0][j]
+    H, inl = ransac_homography(src, dst, threshold=RANSAC_THRESH,
+                               min_inliers=min_inliers)
     if H is None:
         return None, 0
     span = np.ptp(src[inl], axis=0) / extent
     if span[0] < MIN_SPAN[0] or span[1] < MIN_SPAN[1]:
         return None, 0
     return H, int(inl.sum())
-
-
-def is_cut(n_cons, history):
-    """A cut (or any break in continuity): the previous frame matches far worse than usual."""
-    if n_cons == 0:
-        return True
-    if len(history) < CUT_MIN_HISTORY:
-        return False
-    return n_cons < CUT_RATIO * np.median(history[-CUT_WINDOW:])
 
 
 def disagreement(Ha, Hb, w, h):
@@ -704,7 +597,7 @@ def frame_geometry(ref_pts, size=None):
 # ------------------------------------------------------------------------------
 # 7. Entry point
 # ------------------------------------------------------------------------------
-def part1(path1, path2, path3, path4, strategy="hybrid", matcher=knn_batched_two_way):
+def part1(path1, path2, path3, path4, strategy="hybrid"):
     """part1(path_to_refdir, path_images_dir, path_feature_dir, path_output_dir, strategy='hybrid')"""
     refdir, images_dir, feat_dir, out_dir = path1, path2, path3, path4
     os.makedirs(out_dir, exist_ok=True)
@@ -730,42 +623,19 @@ def part1(path1, path2, path3, path4, strategy="hybrid", matcher=knn_batched_two
 
     # Use the dimensions of whichever image is actually the reference.
     size = image_size(ref_image)
-    geometry = frame_geometry(ref[0], size)
-
-    prev, prev_idx = None, -1         # features (and index) of the last frame with a valid H
-    H_prev = np.eye(3)                # its H
-    last = None                       # features of the previous frame, valid H or not
-    lost = False                      # after a cut, until a confirmed re-anchor
-    pending = None                    # re-anchor candidate (idx, num_str, H, n) awaiting confirmation
-    n_cons_hist, n_dir_hist = [], []  # inlier counts while tracking (cut / re-anchor thresholds)
+    w, h, extent = frame_geometry(ref[0], size)
+    prev = H_prev = None
     log = []
 
     for idx, (num, num_str, name) in enumerate(frames):
         cur = try_load(os.path.join(feat_dir, f"{name}.mat"))
-        has_feat = cur[1] is not None
-
         method, n_in, H, reason = "no_alignment", 0, None, "no_features"
-        H_dir, n_dir, n_cons = None, 0, 0
-        direct_status, sequential_status = "not_attempted", "not_attempted"
-        n_seq = 0
+        n_dir = n_seq = 0
+        direct_status = sequential_status = "not_attempted"
 
-        if not has_feat and prev is not None:
-            lost, prev, pending = True, None, None
-
-        if has_feat and ref[0] is not None:
-            w, h, extent = geometry
-
-            # --- continuity with the previous frame: a cut breaks it
-            H_cons = None
-            if last is not None:
-                H_cons, n_cons = estimate_pair(cur, last, extent, MIN_INLIERS_SEQ, matcher=matcher)
-            if not lost and last is not None and is_cut(n_cons, n_cons_hist):
-                lost, prev, pending = True, None, None
-                print(f"[part1] cut at frame {num_str} ({n_cons} inliers to the previous frame, "
-                      f"median {np.median(n_cons_hist[-CUT_WINDOW:]):.0f})")
-
+        if cur[1] is not None:
             # --- direct: current -> reference
-            H_dir, n_dir = estimate_pair(cur, ref, extent, MIN_INLIERS_DIRECT, matcher=matcher)
+            H_dir, n_dir = estimate_pair(cur, ref, extent, MIN_INLIERS_DIRECT)
             if first_frame_ref and idx == 0:
                 # The reference frame maps to itself, even without enough features.
                 H_dir = np.eye(3)
@@ -774,83 +644,49 @@ def part1(path1, path2, path3, path4, strategy="hybrid", matcher=knn_batched_two
                 direct_status = "geometry_rejected"
                 H_dir = None
 
-            if lost:
-                sequential_status = "blocked_by_cut"
-                # --- re-anchor: a strong direct estimate, confirmed
-                # by the next frame through the frame-to-frame H. Never by composition.
-                ok = (H_dir is not None
-                      and n_dir >= REANCHOR_FRAC * np.median(n_dir_hist or [0]))
-                if (ok and pending is not None and pending[0] == idx - 1 and H_cons is not None
-                        and disagreement(H_dir, normalize_scale(pending[2] @ H_cons), w, h) <= CONFIRM_PX):
-                    _, p_str, p_H, p_n = pending
-                    save_homography(out_dir, p_str, p_H)
-                    log[-1].update(method="reanchor", inliers=p_n)
-                    log[-1].pop("reason", None)
-                    lost, pending = False, None
-                    H, method, n_in = H_dir, "reanchor", n_dir
-                    print(f"[part1] re-anchored at frame {p_str} ({p_n} inliers)")
+            # Current -> previous -> reference
+            H_seq = None
+            if prev is not None:
+                H_rel, n_seq = estimate_pair(cur, prev, extent, MIN_INLIERS_SEQ)
+                if H_rel is None:
+                    sequential_status = "pair_failed"
+                elif not is_plausible(H_rel, w, h):
+                    sequential_status = "local_geometry_rejected"
                 else:
-                    pending = (idx, num_str, H_dir, n_dir) if ok else None
-                    reason = "cut"
+                    cand = normalize_scale(H_prev @ H_rel)
+                    if is_valid_composition(cand, w, h):
+                        H_seq = cand
+                        sequential_status = "accepted"
+                    else:
+                        sequential_status = "composition_rejected"
             else:
-                # --- sequential: last good frame -> current, composed with its H
-                H_seq = None
-                if prev is not None:
-                    H_rel, n_seq = ((H_cons, n_cons) if prev_idx == idx - 1
-                                    else estimate_pair(cur, prev, extent, MIN_INLIERS_SEQ, matcher=matcher))
-                    if H_rel is None:
-                        sequential_status = "pair_failed"
-                    elif not is_plausible(H_rel, w, h):
-                        sequential_status = "local_geometry_rejected"
-                    else:
-                        cand = normalize_scale(H_prev @ H_rel)
-                        if is_valid_composition(cand, w, h):
-                            H_seq = cand
-                            sequential_status = "accepted"
-                        else:
-                            sequential_status = "composition_rejected"
-                else:
-                    sequential_status = "no_anchor"
-                reason = "no_estimate"
+                sequential_status = "no_anchor"
+            reason = "no_estimate"
 
-            # --- choose based on strategy
-            if lost or method == "reanchor":
-                pass
-            elif strategy == "direct":
-                if H_dir is not None:
-                    H, method, n_in = H_dir, "direct", n_dir
-            elif strategy == "sequential":
-                if prev is None and H_dir is not None:
-                    H, method, n_in = H_dir, "sequential", n_dir
-                elif H_seq is not None:
-                    H, method, n_in = H_seq, "sequential", n_seq
-            else:  # "hybrid"
-                if H_dir is not None and H_seq is not None:
-                    gap = disagreement(H_dir, H_seq, w, h)
-                    if gap <= GATE_PX or (n_dir >= STRONG_INLIERS and gap <= STRONG_MAX_FRAC * max(w, h)):
-                        H, method, n_in = H_dir, "direct", n_dir
-                    else:
-                        H, method, n_in = H_seq, "sequential", n_seq
-                        direct_status = f"gate_rejected ({gap:.0f} px)"
-                elif H_dir is not None:
-                    H, method, n_in = H_dir, "direct", n_dir
-                elif H_seq is not None:
-                    H, method, n_in = H_seq, "sequential", n_seq
+            # Only compare candidates when both passed geometric validation.
+            if strategy == "hybrid" and H_dir is not None and H_seq is not None:
+                gap = disagreement(H_dir, H_seq, w, h)
+                strong = n_dir >= STRONG_INLIERS and gap <= STRONG_MAX_FRAC * max(w, h)
+                if gap > GATE_PX and not strong:
+                    direct_status = f"gate_rejected ({gap:.0f} px)"
+                    H_dir = None
+
+            if strategy == "sequential" and prev is not None:
+                H_dir = None
+            if H_dir is not None:
+                H, method, n_in = H_dir, "direct", n_dir
+            elif strategy != "direct" and H_seq is not None:
+                H, method, n_in = H_seq, "sequential", n_seq
 
         if H is None:                                     # no reliable alignment
+            prev = H_prev = None
             H = np.full((3, 3), np.nan)                   # explicitly "no valid transform"
             entry = {"frame": num, "method": "no_alignment", "inliers": 0, "reason": reason}
         else:
-            prev, prev_idx, H_prev = cur, idx, H.copy()
-            if n_cons > 0:
-                n_cons_hist.append(n_cons)
-            if H_dir is not None:
-                n_dir_hist.append(n_dir)
+            prev, H_prev = cur, H
             entry = {"frame": num, "method": method, "inliers": n_in}
-        entry.update(direct_inliers=n_dir, adjacent_inliers=n_cons,
-                     sequential_inliers=n_seq, direct_status=direct_status,
+        entry.update(direct_inliers=n_dir, sequential_inliers=n_seq, direct_status=direct_status,
                      sequential_status=sequential_status)
-        last = cur if has_feat else None
 
         save_homography(out_dir, num_str, H)
         log.append(entry)
@@ -862,7 +698,7 @@ def part1(path1, path2, path3, path4, strategy="hybrid", matcher=knn_batched_two
         json.dump(log, f)
 
     counts = {m: sum(1 for e in log if e["method"] == m)
-              for m in ("direct", "sequential", "reanchor", "no_alignment")}
+              for m in ("direct", "sequential", "no_alignment")}
     print(f"[part1] done: {counts}  -> {out_dir}")
 
     missing = missing_outputs(out_dir, frames)
@@ -877,7 +713,5 @@ if __name__ == "__main__":
     parser.add_argument("images_dir", help="Path to image sequence folder")
     parser.add_argument("feat_dir", help="Path to SIFT features folder")
     parser.add_argument("out_dir", help="Output directory for homography_NNNN.mat")
-    parser.add_argument("--strategy", choices=["hybrid", "direct", "sequential"], default="hybrid",
-                        help="Tracking strategy: hybrid (default), direct, or sequential")
     args = parser.parse_args()
-    part1(args.refdir, args.images_dir, args.feat_dir, args.out_dir, strategy=args.strategy)
+    part1(args.refdir, args.images_dir, args.feat_dir, args.out_dir)
