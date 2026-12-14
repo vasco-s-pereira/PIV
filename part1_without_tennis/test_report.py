@@ -6,13 +6,10 @@ python test_report.py --tests real --real drone ./frames ./reference
 Manual landmark CSV: frame,x,y,ref_x,ref_y (numeric frame suffix).
 All generated data and results go in a new run directory. Inputs are never changed.
 Notes: requires the updated Part 1 implementation with reference_image().
-The direct/sequential strategies still execute shared cut/re-anchor logic and
-compute other candidates; their runtime is not that of optimized standalone
-algorithms. A_basic ablation retains the shared RANSAC and cut logic.
+Strategy comparisons compute both candidates before selection.
 Synthetic accuracy uses a grid over the mutually visible region; error summaries
 exclude invalid estimates, but success-rate denominators include them. Blank and
-unrelated frames are evaluated for rejection. The re-anchor may retrospectively
-fill the first recovered frame, so recovery_delay_final_outputs is not latency.
+unrelated frames are evaluated for rejection.
 Timing includes feature/output file I/O, excludes plotting and evaluation.
 Memory is sampled whole-process RSS, not isolated per-stage allocation.
 Real-world error is only computed for independently annotated landmarks.
@@ -173,12 +170,6 @@ def variant(disable=(),params=None):
         if 'mutual' in disable: opts['mutual_check']=False
         if 'ratio' in params: opts['ratio_thresh']=params['ratio']
         if opts: change('match_descriptors',override(tracker.match_descriptors,**opts))
-        if 'guided' in disable: change('match_guided',lambda *a,**kw:(np.empty(0,np.int64),np.empty(0,np.int64),np.empty(0,np.float32)))
-        else:
-            opts={}
-            if 'radius' in params: opts['radius']=params['radius']
-            if 'ratio' in params: opts['ratio_thresh']=params['ratio']
-            if opts: change('match_guided',override(tracker.match_guided,**opts))
         if 'lm' in disable: change('refine_homography',lambda H,*a,**kw:H)
         if 'validation' in disable:
             change('MIN_SPAN',(0.,0.)); change('is_plausible',lambda H,*a:tracker.is_valid_homography(H))
@@ -256,7 +247,7 @@ class Suite:
         print(f'  {case}/{tag}',flush=True)
         if fresh or case not in self.cache: self.cache[case]=self.extract(ref,images,features,folder/'console.log')
         ft,fram=self.cache[case]; out=folder/'homographies'; out.mkdir(exist_ok=True)
-        names=('load_feature_mat','match_descriptors','match_guided','ransac_homography','dlt_homography','refine_homography','save_homography')
+        names=('load_feature_mat','match_descriptors','ransac_homography','dlt_homography','refine_homography','save_homography')
         with (folder/'console.log').open('a',encoding='utf-8') as f, redirect_stdout(f), variant(disable,params), ExitStack() as es:
             times=es.enter_context(profile_calls(names)) if profile else {}
             with RSS() as mem:
@@ -358,14 +349,14 @@ class Suite:
         s,r=self.run('blank',data,visual=True); self.table('failure_analysis',[s])
 
     def ablation(self):
-        steps=['normalization','rootsift','mutual','guided','lm','validation']; rows=[]
+        steps=['normalization','rootsift','mutual','lm','validation']; rows=[]
         for i in range(len(steps)+1):
             disable=steps[i:]; tag='A_basic' if i==0 else f'{chr(65+i)}_add_{steps[i-1]}'
             s,_=self.run('motion',self.motion_data(),'direct',tag=tag,disable=disable); rows.append(dict(s,disabled=';'.join(disable)))
-        s,_=self.run('motion',self.motion_data(),tag='H_hybrid'); rows.append(dict(s,disabled='')); self.table('ablation',rows); self.plot('ablation',[('correct frames',list('ABCDEFGH'),[r['correct_pct'] for r in rows])],xlabel='Configuration',ylabel='Correct frames (%)')
+        s,_=self.run('motion',self.motion_data(),tag='G_hybrid'); rows.append(dict(s,disabled='')); self.table('ablation',rows); self.plot('ablation',[('correct frames',list('ABCDEFG'),[r['correct_pct'] for r in rows])],xlabel='Configuration',ylabel='Correct frames (%)')
 
     def sensitivity(self):
-        for key,levels in {'ratio':[.6,.7,.8,.9],'threshold':[1,2,3.5,5,8],'radius':[1,2,3,5,10],'iterations':[100,500,1000,2000]}.items():
+        for key,levels in {'ratio':[.6,.7,.8,.9],'threshold':[1,2,3.5,5,8],'iterations':[100,500,1000,2000]}.items():
             if self.a.quick: levels=[levels[0],levels[len(levels)//2],levels[-1]]
             rows=[]
             for v in levels:
