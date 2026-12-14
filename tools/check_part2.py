@@ -210,9 +210,9 @@ def main():
         e = main2.estimate_pair(da["feat"], da["z"], da["K"], db["feat"], db["z"], db["K"], da["size"])
         if e is None:
             return None
-        R, T, info = icpm.icp(da["src"][0], db["full"][0], e["R"], e["T"], dst_normals=db["full"][1],
-                              src_normals=da["src"][1], max_dist=0.03 * zmed, min_dist=vox,
-                              feat_src=e["P1"], feat_dst=e["P2"])
+        R, T, *_ = icpm.icp(da["src"][0], db["full"][0], e["R"], e["T"], dst_normals=db["full"][1],
+                            src_normals=da["src"][1], max_dist=0.03 * zmed, min_dist=vox,
+                            feat_src=e["P1"], feat_dst=e["P2"])
         return (R, T)
 
     # ---------------- per-frame: inlier residual and cloud-to-cloud --------------------
