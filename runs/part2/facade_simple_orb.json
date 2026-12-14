@@ -1,0 +1,254 @@
+{
+ "images_dir": "datasets/part2/facade/frames",
+ "out_dir": "runs/part2/facade_simple",
+ "loop": false,
+ "min_points": 15,
+ "pairs": [
+  [
+   "facade_0000",
+   "facade_0001"
+  ],
+  [
+   "facade_0001",
+   "facade_0002"
+  ],
+  [
+   "facade_0002",
+   "facade_0003"
+  ],
+  [
+   "facade_0003",
+   "facade_0004"
+  ],
+  [
+   "facade_0004",
+   "facade_0005"
+  ],
+  [
+   "facade_0005",
+   "facade_0006"
+  ],
+  [
+   "facade_0006",
+   "facade_0007"
+  ],
+  [
+   "facade_0000",
+   "facade_0002"
+  ],
+  [
+   "facade_0001",
+   "facade_0003"
+  ],
+  [
+   "facade_0002",
+   "facade_0004"
+  ],
+  [
+   "facade_0003",
+   "facade_0005"
+  ],
+  [
+   "facade_0004",
+   "facade_0006"
+  ],
+  [
+   "facade_0005",
+   "facade_0007"
+  ]
+ ],
+ "summary": {
+  "n_pairs": 13,
+  "n_used": 12,
+  "typical_px": 1.4374253240781436,
+  "worst_px": 2.233262650556428,
+  "worst_pair": [
+   "facade_0004",
+   "facade_0006"
+  ]
+ },
+ "rows": [
+  {
+   "pair": [
+    "facade_0000",
+    "facade_0001"
+   ],
+   "gap": 1,
+   "n_matches": 77,
+   "n_reprojected": 75,
+   "status": "ok",
+   "median_px": 1.4741114906415382
+  },
+  {
+   "pair": [
+    "facade_0001",
+    "facade_0002"
+   ],
+   "gap": 1,
+   "n_matches": 174,
+   "n_reprojected": 174,
+   "status": "ok",
+   "median_px": 1.4007391575147492
+  },
+  {
+   "pair": [
+    "facade_0002",
+    "facade_0003"
+   ],
+   "gap": 1,
+   "n_matches": 262,
+   "n_reprojected": 262,
+   "status": "ok",
+   "median_px": 1.266777320555076
+  },
+  {
+   "pair": [
+    "facade_0003",
+    "facade_0004"
+   ],
+   "gap": 1,
+   "n_matches": 137,
+   "n_reprojected": 137,
+   "status": "ok",
+   "median_px": 1.1647113340558783
+  },
+  {
+   "pair": [
+    "facade_0004",
+    "facade_0005"
+   ],
+   "gap": 1,
+   "n_matches": 218,
+   "n_reprojected": 218,
+   "status": "ok",
+   "median_px": 1.5963691210295359
+  },
+  {
+   "pair": [
+    "facade_0005",
+    "facade_0006"
+   ],
+   "gap": 1,
+   "n_matches": 136,
+   "n_reprojected": 133,
+   "status": "ok",
+   "median_px": 1.6951336399481074
+  },
+  {
+   "pair": [
+    "facade_0006",
+    "facade_0007"
+   ],
+   "gap": 1,
+   "n_matches": 179,
+   "n_reprojected": 179,
+   "status": "ok",
+   "median_px": 1.322799705122351
+  },
+  {
+   "pair": [
+    "facade_0000",
+    "facade_0002"
+   ],
+   "gap": 2,
+   "n_matches": 20,
+   "n_reprojected": 14,
+   "status": "too few points"
+  },
+  {
+   "pair": [
+    "facade_0001",
+    "facade_0003"
+   ],
+   "gap": 2,
+   "n_matches": 240,
+   "n_reprojected": 240,
+   "status": "ok",
+   "median_px": 1.3931552959315545
+  },
+  {
+   "pair": [
+    "facade_0002",
+    "facade_0004"
+   ],
+   "gap": 2,
+   "n_matches": 99,
+   "n_reprojected": 99,
+   "status": "ok",
+   "median_px": 1.0713464198365408
+  },
+  {
+   "pair": [
+    "facade_0003",
+    "facade_0005"
+   ],
+   "gap": 2,
+   "n_matches": 50,
+   "n_reprojected": 50,
+   "status": "ok",
+   "median_px": 1.6798892116419952
+  },
+  {
+   "pair": [
+    "facade_0004",
+    "facade_0006"
+   ],
+   "gap": 2,
+   "n_matches": 104,
+   "n_reprojected": 101,
+   "status": "ok",
+   "median_px": 2.233262650556428
+  },
+  {
+   "pair": [
+    "facade_0005",
+    "facade_0007"
+   ],
+   "gap": 2,
+   "n_matches": 67,
+   "n_reprojected": 67,
+   "status": "ok",
+   "median_px": 2.2141985282348933
+  }
+ ],
+ "contract_problems": [],
+ "vggt_rotation": {
+  "median_deg": 0.7855538450649935,
+  "max_deg": 1.085500911643427,
+  "n": 8
+ },
+ "vggt_frames": [
+  {
+   "frame": "facade_0000",
+   "rot_deg": 0.0
+  },
+  {
+   "frame": "facade_0001",
+   "rot_deg": 0.775274954402633
+  },
+  {
+   "frame": "facade_0002",
+   "rot_deg": 0.7587190147270185
+  },
+  {
+   "frame": "facade_0003",
+   "rot_deg": 0.7661759581834731
+  },
+  {
+   "frame": "facade_0004",
+   "rot_deg": 0.7958327357273538
+  },
+  {
+   "frame": "facade_0005",
+   "rot_deg": 0.933590262066069
+  },
+  {
+   "frame": "facade_0006",
+   "rot_deg": 1.055473052214182
+  },
+  {
+   "frame": "facade_0007",
+   "rot_deg": 1.085500911643427
+  }
+ ]
+}

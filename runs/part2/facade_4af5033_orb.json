@@ -1,0 +1,254 @@
+{
+ "images_dir": "datasets/part2/facade/frames",
+ "out_dir": "runs/part2/facade_4af5033",
+ "loop": false,
+ "min_points": 15,
+ "pairs": [
+  [
+   "facade_0000",
+   "facade_0001"
+  ],
+  [
+   "facade_0001",
+   "facade_0002"
+  ],
+  [
+   "facade_0002",
+   "facade_0003"
+  ],
+  [
+   "facade_0003",
+   "facade_0004"
+  ],
+  [
+   "facade_0004",
+   "facade_0005"
+  ],
+  [
+   "facade_0005",
+   "facade_0006"
+  ],
+  [
+   "facade_0006",
+   "facade_0007"
+  ],
+  [
+   "facade_0000",
+   "facade_0002"
+  ],
+  [
+   "facade_0001",
+   "facade_0003"
+  ],
+  [
+   "facade_0002",
+   "facade_0004"
+  ],
+  [
+   "facade_0003",
+   "facade_0005"
+  ],
+  [
+   "facade_0004",
+   "facade_0006"
+  ],
+  [
+   "facade_0005",
+   "facade_0007"
+  ]
+ ],
+ "summary": {
+  "n_pairs": 13,
+  "n_used": 12,
+  "typical_px": 1.4370782646005136,
+  "worst_px": 2.2458976428855784,
+  "worst_pair": [
+   "facade_0004",
+   "facade_0006"
+  ]
+ },
+ "rows": [
+  {
+   "pair": [
+    "facade_0000",
+    "facade_0001"
+   ],
+   "gap": 1,
+   "n_matches": 77,
+   "n_reprojected": 75,
+   "status": "ok",
+   "median_px": 1.4741114906416182
+  },
+  {
+   "pair": [
+    "facade_0001",
+    "facade_0002"
+   ],
+   "gap": 1,
+   "n_matches": 174,
+   "n_reprojected": 174,
+   "status": "ok",
+   "median_px": 1.400045038559409
+  },
+  {
+   "pair": [
+    "facade_0002",
+    "facade_0003"
+   ],
+   "gap": 1,
+   "n_matches": 262,
+   "n_reprojected": 262,
+   "status": "ok",
+   "median_px": 1.3859633183992912
+  },
+  {
+   "pair": [
+    "facade_0003",
+    "facade_0004"
+   ],
+   "gap": 1,
+   "n_matches": 137,
+   "n_reprojected": 137,
+   "status": "ok",
+   "median_px": 1.1857770797446485
+  },
+  {
+   "pair": [
+    "facade_0004",
+    "facade_0005"
+   ],
+   "gap": 1,
+   "n_matches": 218,
+   "n_reprojected": 218,
+   "status": "ok",
+   "median_px": 1.5980243148790514
+  },
+  {
+   "pair": [
+    "facade_0005",
+    "facade_0006"
+   ],
+   "gap": 1,
+   "n_matches": 136,
+   "n_reprojected": 133,
+   "status": "ok",
+   "median_px": 1.8065125228951469
+  },
+  {
+   "pair": [
+    "facade_0006",
+    "facade_0007"
+   ],
+   "gap": 1,
+   "n_matches": 179,
+   "n_reprojected": 179,
+   "status": "ok",
+   "median_px": 1.3041347568025272
+  },
+  {
+   "pair": [
+    "facade_0000",
+    "facade_0002"
+   ],
+   "gap": 2,
+   "n_matches": 20,
+   "n_reprojected": 14,
+   "status": "too few points"
+  },
+  {
+   "pair": [
+    "facade_0001",
+    "facade_0003"
+   ],
+   "gap": 2,
+   "n_matches": 240,
+   "n_reprojected": 240,
+   "status": "ok",
+   "median_px": 1.2717835901141967
+  },
+  {
+   "pair": [
+    "facade_0002",
+    "facade_0004"
+   ],
+   "gap": 2,
+   "n_matches": 99,
+   "n_reprojected": 99,
+   "status": "ok",
+   "median_px": 1.1125718324486376
+  },
+  {
+   "pair": [
+    "facade_0003",
+    "facade_0005"
+   ],
+   "gap": 2,
+   "n_matches": 50,
+   "n_reprojected": 50,
+   "status": "ok",
+   "median_px": 1.6698751605174618
+  },
+  {
+   "pair": [
+    "facade_0004",
+    "facade_0006"
+   ],
+   "gap": 2,
+   "n_matches": 104,
+   "n_reprojected": 101,
+   "status": "ok",
+   "median_px": 2.2458976428855784
+  },
+  {
+   "pair": [
+    "facade_0005",
+    "facade_0007"
+   ],
+   "gap": 2,
+   "n_matches": 67,
+   "n_reprojected": 67,
+   "status": "ok",
+   "median_px": 2.2269512349961
+  }
+ ],
+ "contract_problems": [],
+ "vggt_rotation": {
+  "median_deg": 0.7751384721303467,
+  "max_deg": 0.9567328170022905,
+  "n": 8
+ },
+ "vggt_frames": [
+  {
+   "frame": "facade_0000",
+   "rot_deg": 0.0
+  },
+  {
+   "frame": "facade_0001",
+   "rot_deg": 0.775274954402633
+  },
+  {
+   "frame": "facade_0002",
+   "rot_deg": 0.7750019898580605
+  },
+  {
+   "frame": "facade_0003",
+   "rot_deg": 0.7117950895326816
+  },
+  {
+   "frame": "facade_0004",
+   "rot_deg": 0.7104455592864797
+  },
+  {
+   "frame": "facade_0005",
+   "rot_deg": 0.8427790726043102
+  },
+  {
+   "frame": "facade_0006",
+   "rot_deg": 0.9000206260470097
+  },
+  {
+   "frame": "facade_0007",
+   "rot_deg": 0.9567328170022905
+  }
+ ]
+}

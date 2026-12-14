@@ -1,0 +1,276 @@
+{
+ "n_frames": 16,
+ "rules_problems": [],
+ "rotation": {
+  "max_orth_err": 1.0712178838208912e-15,
+  "det_min": 0.9999999999999997,
+  "det_max": 1.0000000000000007
+ },
+ "inlier_rms_prev": {
+  "median": 0.02381066977470443,
+  "max": 0.03045635884780406
+ },
+ "c2c_prev_median": {
+  "median": 0.010337540409080533,
+  "max": 0.015626470425475422
+ },
+ "c2c_ref_median": {
+  "median": 0.020379679936627874,
+  "max": 0.024492195003087597
+ },
+ "cycle": [
+  {
+   "loop": [
+    "streetview_0000",
+    "streetview_0003",
+    "streetview_0006"
+   ],
+   "status": "pair failed"
+  },
+  {
+   "loop": [
+    "streetview_0003",
+    "streetview_0006",
+    "streetview_0009"
+   ],
+   "status": "pair failed"
+  },
+  {
+   "loop": [
+    "streetview_0006",
+    "streetview_0009",
+    "streetview_0012"
+   ],
+   "status": "pair failed"
+  },
+  {
+   "loop": [
+    "streetview_0009",
+    "streetview_0012",
+    "streetview_0015"
+   ],
+   "status": "pair failed"
+  },
+  {
+   "loop": [
+    "streetview_0000",
+    "streetview_0006",
+    "streetview_0012"
+   ],
+   "status": "pair failed"
+  }
+ ],
+ "chain_vs_direct": [],
+ "thickness": {
+  "plane_normal": [
+   0.9978843497913852,
+   0.05610100981639705,
+   -0.032855762645302614
+  ],
+  "fused_std": 0.013787887508630024,
+  "fused_p5_p95": 0.044711602801209824,
+  "ref_frame_std": 0.01487944150651793,
+  "frame_offsets": [
+   [
+    "streetview_0000",
+    -0.006010715192539429,
+    0.014879441506517932
+   ],
+   [
+    "streetview_0001",
+    0.0011401398068699997,
+    0.013966409985384898
+   ],
+   [
+    "streetview_0008",
+    0.007507969672105097,
+    0.0105068963388971
+   ],
+   [
+    "streetview_0009",
+    0.003962136003133443,
+    0.011933593321597947
+   ],
+   [
+    "streetview_0010",
+    -0.0003272736338988391,
+    0.012154982555742645
+   ],
+   [
+    "streetview_0011",
+    0.00139961854854459,
+    0.013049831380960818
+   ],
+   [
+    "streetview_0012",
+    -0.004615066187508066,
+    0.014566133490526392
+   ],
+   [
+    "streetview_0013",
+    0.0017829773578991182,
+    0.014891624806656907
+   ],
+   [
+    "streetview_0014",
+    0.007184748717891265,
+    0.013664913272664338
+   ],
+   [
+    "streetview_0015",
+    0.012509324433210622,
+    0.01179629453819767
+   ]
+  ]
+ },
+ "coverage": {
+  "frames_contributing": 16,
+  "frames": 16,
+  "failed": [],
+  "points_in": 2430609,
+  "points_out": 1056949,
+  "voxel_m": 0.004771963559443477
+ },
+ "per_frame": [
+  {
+   "frame": "streetview_0000",
+   "c2c_ref_median": 5.661048867003676e-16,
+   "overlap_ref": 1.0
+  },
+  {
+   "frame": "streetview_0001",
+   "c2c_ref_median": 0.015626470425475682,
+   "overlap_ref": 0.6140666666666666,
+   "c2c_prev_median": 0.015626470425475422,
+   "overlap_prev": 0.6140666666666666,
+   "inlier_rms_prev": 0.03045635884780406,
+   "inlier_frac_prev": 0.5198412698412699
+  },
+  {
+   "frame": "streetview_0002",
+   "c2c_ref_median": 0.01752015602799614,
+   "overlap_ref": 0.3358,
+   "c2c_prev_median": 0.015256015369565501,
+   "overlap_prev": 0.6230666666666667,
+   "inlier_rms_prev": 0.02638841024751718,
+   "inlier_frac_prev": 0.4
+  },
+  {
+   "frame": "streetview_0003",
+   "c2c_ref_median": 0.018168428052728905,
+   "overlap_ref": 0.27166666666666667,
+   "c2c_prev_median": 0.012494096252250045,
+   "overlap_prev": 0.6391333333333333,
+   "inlier_rms_prev": 0.023163080393547416,
+   "inlier_frac_prev": 0.6736401673640168
+  },
+  {
+   "frame": "streetview_0004",
+   "c2c_ref_median": 0.021716174718570243,
+   "overlap_ref": 0.07833333333333334,
+   "c2c_prev_median": 0.010337540409080533,
+   "overlap_prev": 0.697,
+   "inlier_rms_prev": 0.02381066977470443,
+   "inlier_frac_prev": 0.7615062761506276
+  },
+  {
+   "frame": "streetview_0005",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.013751375137513752,
+   "c2c_prev_median": 0.008309285383434837,
+   "overlap_prev": 0.7723558070092723,
+   "inlier_rms_prev": 0.02360668067017372,
+   "inlier_frac_prev": 0.7757009345794392
+  },
+  {
+   "frame": "streetview_0006",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.0,
+   "c2c_prev_median": 0.012675085577402849,
+   "overlap_prev": 0.41226666666666667,
+   "inlier_rms_prev": 0.022460294454002824,
+   "inlier_frac_prev": 0.8883495145631068
+  },
+  {
+   "frame": "streetview_0007",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.0,
+   "c2c_prev_median": 0.006736304014805711,
+   "overlap_prev": 0.4894,
+   "inlier_rms_prev": 0.023027051559569668,
+   "inlier_frac_prev": 0.691304347826087
+  },
+  {
+   "frame": "streetview_0008",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.0,
+   "c2c_prev_median": 0.007995650417970186,
+   "overlap_prev": 0.6142666666666666,
+   "inlier_rms_prev": 0.02023014101430023,
+   "inlier_frac_prev": 0.7373271889400922
+  },
+  {
+   "frame": "streetview_0009",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.00046666666666666666,
+   "c2c_prev_median": 0.00909234825274715,
+   "overlap_prev": 0.82,
+   "inlier_rms_prev": 0.02849414727417111,
+   "inlier_frac_prev": 0.5131578947368421
+  },
+  {
+   "frame": "streetview_0010",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.0022,
+   "c2c_prev_median": 0.009967034161568605,
+   "overlap_prev": 0.8298,
+   "inlier_rms_prev": 0.027340635486532806,
+   "inlier_frac_prev": 0.7909836065573771
+  },
+  {
+   "frame": "streetview_0011",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.0028,
+   "c2c_prev_median": 0.008112778253465847,
+   "overlap_prev": 0.8482666666666666,
+   "inlier_rms_prev": 0.027572729815423858,
+   "inlier_frac_prev": 0.9080882352941176
+  },
+  {
+   "frame": "streetview_0012",
+   "c2c_ref_median": 0.024492195003087597,
+   "overlap_ref": 0.07286666666666666,
+   "c2c_prev_median": 0.010849082097372738,
+   "overlap_prev": 0.7002666666666667,
+   "inlier_rms_prev": 0.020820125996664624,
+   "inlier_frac_prev": 0.556420233463035
+  },
+  {
+   "frame": "streetview_0013",
+   "c2c_ref_median": 0.02424904495251083,
+   "overlap_ref": 0.12453333333333333,
+   "c2c_prev_median": 0.008445125378231427,
+   "overlap_prev": 0.49533333333333335,
+   "inlier_rms_prev": 0.02174719265486371,
+   "inlier_frac_prev": 0.6254826254826255
+  },
+  {
+   "frame": "streetview_0014",
+   "c2c_ref_median": 0.020379679936627874,
+   "overlap_ref": 0.2874,
+   "c2c_prev_median": 0.010420330761033611,
+   "overlap_prev": 0.40553333333333336,
+   "inlier_rms_prev": 0.02522392814618862,
+   "inlier_frac_prev": 0.7687296416938111
+  },
+  {
+   "frame": "streetview_0015",
+   "c2c_ref_median": 0.020421216138947117,
+   "overlap_ref": 0.32553333333333334,
+   "c2c_prev_median": 0.012020906826185047,
+   "overlap_prev": 0.5762,
+   "inlier_rms_prev": 0.029825110199266903,
+   "inlier_frac_prev": 0.470404984423676
+  }
+ ]
+}

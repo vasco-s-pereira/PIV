@@ -1,0 +1,162 @@
+{
+ "n_frames": 8,
+ "rules_problems": [],
+ "rotation": {
+  "max_orth_err": 7.895059967993783e-16,
+  "det_min": 0.9999999999999998,
+  "det_max": 1.0000000000000002
+ },
+ "inlier_rms_prev": {
+  "median": 0.008635335051697201,
+  "max": 0.010267171633155582
+ },
+ "c2c_prev_median": {
+  "median": 0.004065968188321741,
+  "max": 0.0044292800513141325
+ },
+ "c2c_ref_median": {
+  "median": 0.004021925434110021,
+  "max": 0.004117560232678058
+ },
+ "cycle": [
+  {
+   "loop": [
+    "facade_0000",
+    "facade_0003",
+    "facade_0006"
+   ],
+   "status": "pair failed"
+  }
+ ],
+ "chain_vs_direct": [],
+ "thickness": {
+  "plane_normal": [
+   -0.8778735809398658,
+   -0.15431927073051982,
+   -0.4533470398811683
+  ],
+  "fused_std": 0.009254977578046381,
+  "fused_p5_p95": 0.03005614323428752,
+  "ref_frame_std": 0.007540172020628599,
+  "frame_offsets": [
+   [
+    "facade_0000",
+    0.005161368160214119,
+    0.007540172020628584
+   ],
+   [
+    "facade_0001",
+    0.0008428074884065939,
+    0.008897590919556837
+   ],
+   [
+    "facade_0002",
+    -0.0013816817195708708,
+    0.008527836242294187
+   ],
+   [
+    "facade_0003",
+    0.00039217607957481304,
+    0.00890939782934233
+   ],
+   [
+    "facade_0004",
+    -0.00041369290287956995,
+    0.008808141318957043
+   ],
+   [
+    "facade_0005",
+    -5.527680434264104e-05,
+    0.009056295694633197
+   ],
+   [
+    "facade_0006",
+    -0.0019013275823680509,
+    0.009064287134750746
+   ],
+   [
+    "facade_0007",
+    -0.0011004532193806815,
+    0.008376590045707398
+   ]
+  ]
+ },
+ "coverage": {
+  "frames_contributing": 8,
+  "frames": 8,
+  "failed": [],
+  "points_in": 1574642,
+  "points_out": 591430,
+  "voxel_m": 0.003905723338027198
+ },
+ "per_frame": [
+  {
+   "frame": "facade_0000",
+   "c2c_ref_median": 5.578801654593729e-16,
+   "overlap_ref": 1.0
+  },
+  {
+   "frame": "facade_0001",
+   "c2c_ref_median": 0.004065968188321771,
+   "overlap_ref": 0.6092,
+   "c2c_prev_median": 0.004065968188321741,
+   "overlap_prev": 0.6092,
+   "inlier_rms_prev": 0.008635335051697201,
+   "inlier_frac_prev": 0.6078431372549019
+  },
+  {
+   "frame": "facade_0002",
+   "c2c_ref_median": 0.0038682094006259834,
+   "overlap_ref": 0.3554,
+   "c2c_prev_median": 0.003369233752078573,
+   "overlap_prev": 0.7556,
+   "inlier_rms_prev": 0.006106787995616216,
+   "inlier_frac_prev": 0.7777777777777778
+  },
+  {
+   "frame": "facade_0003",
+   "c2c_ref_median": 0.0040377692510032495,
+   "overlap_ref": 0.42506666666666665,
+   "c2c_prev_median": 0.003454169879835867,
+   "overlap_prev": 0.7960666666666667,
+   "inlier_rms_prev": 0.005983437552214177,
+   "inlier_frac_prev": 0.8498168498168498
+  },
+  {
+   "frame": "facade_0004",
+   "c2c_ref_median": 0.004021925434110021,
+   "overlap_ref": 0.22126666666666667,
+   "c2c_prev_median": 0.0036699700198837937,
+   "overlap_prev": 0.5386,
+   "inlier_rms_prev": 0.007344937800528832,
+   "inlier_frac_prev": 0.7466666666666667
+  },
+  {
+   "frame": "facade_0005",
+   "c2c_ref_median": 0.003962301387503254,
+   "overlap_ref": 0.1308,
+   "c2c_prev_median": 0.004235186999006126,
+   "overlap_prev": 0.7705333333333333,
+   "inlier_rms_prev": 0.009502286181416601,
+   "inlier_frac_prev": 0.5621621621621622
+  },
+  {
+   "frame": "facade_0006",
+   "c2c_ref_median": null,
+   "overlap_ref": 0.031733333333333336,
+   "c2c_prev_median": 0.0044292800513141325,
+   "overlap_prev": 0.7447333333333334,
+   "inlier_rms_prev": 0.010267171633155582,
+   "inlier_frac_prev": 0.55
+  },
+  {
+   "frame": "facade_0007",
+   "c2c_ref_median": 0.004117560232678058,
+   "overlap_ref": 0.093,
+   "c2c_prev_median": 0.0043025867425363,
+   "overlap_prev": 0.8765333333333334,
+   "inlier_rms_prev": 0.009398333606219039,
+   "inlier_frac_prev": 0.7375565610859729
+  }
+ ]
+}

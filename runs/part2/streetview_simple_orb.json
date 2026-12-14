@@ -1,0 +1,542 @@
+{
+ "images_dir": "datasets/part2/streetview/frames",
+ "out_dir": "runs/part2/streetview_simple",
+ "loop": true,
+ "min_points": 15,
+ "pairs": [
+  [
+   "streetview_0000",
+   "streetview_0001"
+  ],
+  [
+   "streetview_0001",
+   "streetview_0002"
+  ],
+  [
+   "streetview_0002",
+   "streetview_0003"
+  ],
+  [
+   "streetview_0003",
+   "streetview_0004"
+  ],
+  [
+   "streetview_0004",
+   "streetview_0005"
+  ],
+  [
+   "streetview_0005",
+   "streetview_0006"
+  ],
+  [
+   "streetview_0006",
+   "streetview_0007"
+  ],
+  [
+   "streetview_0007",
+   "streetview_0008"
+  ],
+  [
+   "streetview_0008",
+   "streetview_0009"
+  ],
+  [
+   "streetview_0009",
+   "streetview_0010"
+  ],
+  [
+   "streetview_0010",
+   "streetview_0011"
+  ],
+  [
+   "streetview_0011",
+   "streetview_0012"
+  ],
+  [
+   "streetview_0012",
+   "streetview_0013"
+  ],
+  [
+   "streetview_0013",
+   "streetview_0014"
+  ],
+  [
+   "streetview_0014",
+   "streetview_0015"
+  ],
+  [
+   "streetview_0000",
+   "streetview_0002"
+  ],
+  [
+   "streetview_0001",
+   "streetview_0003"
+  ],
+  [
+   "streetview_0002",
+   "streetview_0004"
+  ],
+  [
+   "streetview_0003",
+   "streetview_0005"
+  ],
+  [
+   "streetview_0004",
+   "streetview_0006"
+  ],
+  [
+   "streetview_0005",
+   "streetview_0007"
+  ],
+  [
+   "streetview_0006",
+   "streetview_0008"
+  ],
+  [
+   "streetview_0007",
+   "streetview_0009"
+  ],
+  [
+   "streetview_0008",
+   "streetview_0010"
+  ],
+  [
+   "streetview_0009",
+   "streetview_0011"
+  ],
+  [
+   "streetview_0010",
+   "streetview_0012"
+  ],
+  [
+   "streetview_0011",
+   "streetview_0013"
+  ],
+  [
+   "streetview_0012",
+   "streetview_0014"
+  ],
+  [
+   "streetview_0013",
+   "streetview_0015"
+  ],
+  [
+   "streetview_0000",
+   "streetview_0015"
+  ]
+ ],
+ "summary": {
+  "n_pairs": 30,
+  "n_used": 30,
+  "typical_px": 3.6465226564903412,
+  "worst_px": 11.104547200311398,
+  "worst_pair": [
+   "streetview_0013",
+   "streetview_0015"
+  ]
+ },
+ "rows": [
+  {
+   "pair": [
+    "streetview_0000",
+    "streetview_0001"
+   ],
+   "gap": 1,
+   "n_matches": 573,
+   "n_reprojected": 573,
+   "status": "ok",
+   "median_px": 6.060686411551213
+  },
+  {
+   "pair": [
+    "streetview_0001",
+    "streetview_0002"
+   ],
+   "gap": 1,
+   "n_matches": 693,
+   "n_reprojected": 693,
+   "status": "ok",
+   "median_px": 1.23849669810149
+  },
+  {
+   "pair": [
+    "streetview_0002",
+    "streetview_0003"
+   ],
+   "gap": 1,
+   "n_matches": 592,
+   "n_reprojected": 592,
+   "status": "ok",
+   "median_px": 2.0746397599290214
+  },
+  {
+   "pair": [
+    "streetview_0003",
+    "streetview_0004"
+   ],
+   "gap": 1,
+   "n_matches": 503,
+   "n_reprojected": 503,
+   "status": "ok",
+   "median_px": 5.596225246776963
+  },
+  {
+   "pair": [
+    "streetview_0004",
+    "streetview_0005"
+   ],
+   "gap": 1,
+   "n_matches": 388,
+   "n_reprojected": 387,
+   "status": "ok",
+   "median_px": 3.042887538398327
+  },
+  {
+   "pair": [
+    "streetview_0005",
+    "streetview_0006"
+   ],
+   "gap": 1,
+   "n_matches": 328,
+   "n_reprojected": 327,
+   "status": "ok",
+   "median_px": 2.7351305840751348
+  },
+  {
+   "pair": [
+    "streetview_0006",
+    "streetview_0007"
+   ],
+   "gap": 1,
+   "n_matches": 476,
+   "n_reprojected": 476,
+   "status": "ok",
+   "median_px": 2.238181356927078
+  },
+  {
+   "pair": [
+    "streetview_0007",
+    "streetview_0008"
+   ],
+   "gap": 1,
+   "n_matches": 496,
+   "n_reprojected": 496,
+   "status": "ok",
+   "median_px": 3.0725593107870104
+  },
+  {
+   "pair": [
+    "streetview_0008",
+    "streetview_0009"
+   ],
+   "gap": 1,
+   "n_matches": 382,
+   "n_reprojected": 380,
+   "status": "ok",
+   "median_px": 3.779763361389449
+  },
+  {
+   "pair": [
+    "streetview_0009",
+    "streetview_0010"
+   ],
+   "gap": 1,
+   "n_matches": 503,
+   "n_reprojected": 503,
+   "status": "ok",
+   "median_px": 4.751386217621084
+  },
+  {
+   "pair": [
+    "streetview_0010",
+    "streetview_0011"
+   ],
+   "gap": 1,
+   "n_matches": 593,
+   "n_reprojected": 593,
+   "status": "ok",
+   "median_px": 2.948980552401419
+  },
+  {
+   "pair": [
+    "streetview_0011",
+    "streetview_0012"
+   ],
+   "gap": 1,
+   "n_matches": 469,
+   "n_reprojected": 469,
+   "status": "ok",
+   "median_px": 1.7456747906680048
+  },
+  {
+   "pair": [
+    "streetview_0012",
+    "streetview_0013"
+   ],
+   "gap": 1,
+   "n_matches": 459,
+   "n_reprojected": 459,
+   "status": "ok",
+   "median_px": 1.8539292212959848
+  },
+  {
+   "pair": [
+    "streetview_0013",
+    "streetview_0014"
+   ],
+   "gap": 1,
+   "n_matches": 618,
+   "n_reprojected": 616,
+   "status": "ok",
+   "median_px": 3.7820546150449066
+  },
+  {
+   "pair": [
+    "streetview_0014",
+    "streetview_0015"
+   ],
+   "gap": 1,
+   "n_matches": 757,
+   "n_reprojected": 757,
+   "status": "ok",
+   "median_px": 10.687582010192386
+  },
+  {
+   "pair": [
+    "streetview_0000",
+    "streetview_0002"
+   ],
+   "gap": 2,
+   "n_matches": 275,
+   "n_reprojected": 275,
+   "status": "ok",
+   "median_px": 10.664963639331164
+  },
+  {
+   "pair": [
+    "streetview_0001",
+    "streetview_0003"
+   ],
+   "gap": 2,
+   "n_matches": 323,
+   "n_reprojected": 323,
+   "status": "ok",
+   "median_px": 2.493326390939791
+  },
+  {
+   "pair": [
+    "streetview_0002",
+    "streetview_0004"
+   ],
+   "gap": 2,
+   "n_matches": 251,
+   "n_reprojected": 251,
+   "status": "ok",
+   "median_px": 7.035990462449218
+  },
+  {
+   "pair": [
+    "streetview_0003",
+    "streetview_0005"
+   ],
+   "gap": 2,
+   "n_matches": 189,
+   "n_reprojected": 186,
+   "status": "ok",
+   "median_px": 8.004007173936317
+  },
+  {
+   "pair": [
+    "streetview_0004",
+    "streetview_0006"
+   ],
+   "gap": 2,
+   "n_matches": 165,
+   "n_reprojected": 165,
+   "status": "ok",
+   "median_px": 2.5176392926353737
+  },
+  {
+   "pair": [
+    "streetview_0005",
+    "streetview_0007"
+   ],
+   "gap": 2,
+   "n_matches": 140,
+   "n_reprojected": 140,
+   "status": "ok",
+   "median_px": 3.513281951591234
+  },
+  {
+   "pair": [
+    "streetview_0006",
+    "streetview_0008"
+   ],
+   "gap": 2,
+   "n_matches": 277,
+   "n_reprojected": 277,
+   "status": "ok",
+   "median_px": 3.2891627971252513
+  },
+  {
+   "pair": [
+    "streetview_0007",
+    "streetview_0009"
+   ],
+   "gap": 2,
+   "n_matches": 150,
+   "n_reprojected": 148,
+   "status": "ok",
+   "median_px": 6.856561021233224
+  },
+  {
+   "pair": [
+    "streetview_0008",
+    "streetview_0010"
+   ],
+   "gap": 2,
+   "n_matches": 192,
+   "n_reprojected": 190,
+   "status": "ok",
+   "median_px": 4.555028440513359
+  },
+  {
+   "pair": [
+    "streetview_0009",
+    "streetview_0011"
+   ],
+   "gap": 2,
+   "n_matches": 295,
+   "n_reprojected": 295,
+   "status": "ok",
+   "median_px": 5.241062338619449
+  },
+  {
+   "pair": [
+    "streetview_0010",
+    "streetview_0012"
+   ],
+   "gap": 2,
+   "n_matches": 219,
+   "n_reprojected": 219,
+   "status": "ok",
+   "median_px": 3.99110809365896
+  },
+  {
+   "pair": [
+    "streetview_0011",
+    "streetview_0013"
+   ],
+   "gap": 2,
+   "n_matches": 180,
+   "n_reprojected": 178,
+   "status": "ok",
+   "median_px": 1.6074017343358298
+  },
+  {
+   "pair": [
+    "streetview_0012",
+    "streetview_0014"
+   ],
+   "gap": 2,
+   "n_matches": 158,
+   "n_reprojected": 157,
+   "status": "ok",
+   "median_px": 4.818056212998899
+  },
+  {
+   "pair": [
+    "streetview_0013",
+    "streetview_0015"
+   ],
+   "gap": 2,
+   "n_matches": 279,
+   "n_reprojected": 277,
+   "status": "ok",
+   "median_px": 11.104547200311398
+  },
+  {
+   "pair": [
+    "streetview_0000",
+    "streetview_0015"
+   ],
+   "gap": 15,
+   "n_matches": 587,
+   "n_reprojected": 586,
+   "status": "ok",
+   "median_px": 1.5035669536922065
+  }
+ ],
+ "contract_problems": [],
+ "vggt_rotation": {
+  "median_deg": 4.244073431711902,
+  "max_deg": 7.922988651395984,
+  "n": 16
+ },
+ "vggt_frames": [
+  {
+   "frame": "streetview_0000",
+   "rot_deg": 0.01207053606757679
+  },
+  {
+   "frame": "streetview_0001",
+   "rot_deg": 2.2018785843998177
+  },
+  {
+   "frame": "streetview_0002",
+   "rot_deg": 2.2764809091428626
+  },
+  {
+   "frame": "streetview_0003",
+   "rot_deg": 2.233658124861994
+  },
+  {
+   "frame": "streetview_0004",
+   "rot_deg": 3.5047608902612564
+  },
+  {
+   "frame": "streetview_0005",
+   "rot_deg": 7.922988651395984
+  },
+  {
+   "frame": "streetview_0006",
+   "rot_deg": 4.74340073590162
+  },
+  {
+   "frame": "streetview_0007",
+   "rot_deg": 3.744746127522185
+  },
+  {
+   "frame": "streetview_0008",
+   "rot_deg": 5.697254125190334
+  },
+  {
+   "frame": "streetview_0009",
+   "rot_deg": 5.256951686427848
+  },
+  {
+   "frame": "streetview_0010",
+   "rot_deg": 6.766453581243438
+  },
+  {
+   "frame": "streetview_0011",
+   "rot_deg": 5.078953200969604
+  },
+  {
+   "frame": "streetview_0012",
+   "rot_deg": 5.373514626131051
+  },
+  {
+   "frame": "streetview_0013",
+   "rot_deg": 5.152357485012849
+  },
+  {
+   "frame": "streetview_0014",
+   "rot_deg": 1.956607286359107
+  },
+  {
+   "frame": "streetview_0015",
+   "rot_deg": 0.3480410287237289
+  }
+ ]
+}

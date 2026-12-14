@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Point cloud</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px sans-serif; }
+  canvas { display: block; }
+  #panel {
+    position: absolute; top: 12px; right: 12px; width: 220px;
+    background: #1c1c1c; border: 1px solid #333; padding: 12px; border-radius: 6px;
+  }
+  #panel label { display: block; margin-top: 10px; }
+  #status { color: #9ab; }
+  a { color: #8cf; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <div id="status">Loading…</div>
+  <label>Point size <input id="size" type="range" min="1" max="8" value="2" step="0.5"></label>
+  <p>
+    <a href="?cloud=streetview">Streetview</a><br>
+    <a href="?cloud=facade">Façade</a>
+  </p>
+  <p>Drag to look around. Scroll to zoom.</p>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const clouds = {
+  streetview: "streetview_simple/pointcloud.ply",
+  facade: "facade_simple/pointcloud.ply",
+};
+const which = new URLSearchParams(location.search).get("cloud") === "facade" ? "facade" : "streetview";
+const status = document.getElementById("status");
+
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x111111);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.02, 50);
+camera.position.set(0, 0.15, -0.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 2);
+controls.update();
+
+function headerEnd(bytes) {
+  const needle = [101, 110, 100, 95, 104, 101, 97, 100, 101, 114, 10];
+  for (let i = 0; i < 400; i++) {
+    let ok = true;
+    for (let j = 0; j < needle.length; j++) if (bytes[i + j] !== needle[j]) ok = false;
+    if (ok) return i + needle.length;
+  }
+  throw new Error("PLY header not found");
+}
+
+const response = await fetch(clouds[which]);
+const buf = await response.arrayBuffer();
+const bytes = new Uint8Array(buf);
+const start = headerEnd(bytes);
+const header = new TextDecoder().decode(bytes.subarray(0, start));
+const count = Number(/element vertex (\d+)/.exec(header)[1]);
+const positions = new Float32Array(count * 3);
+const colors = new Uint8Array(count * 3);
+const view = new DataView(buf);
+for (let i = 0, o = start, p = 0; i < count; i++, o += 15, p += 3) {
+  positions[p] = view.getFloat32(o, true);
+  positions[p + 1] = -view.getFloat32(o + 4, true);
+  positions[p + 2] = view.getFloat32(o + 8, true);
+  colors[p] = bytes[o + 12];
+  colors[p + 1] = bytes[o + 13];
+  colors[p + 2] = bytes[o + 14];
+}
+const geometry = new THREE.BufferGeometry();
+geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3, true));
+const material = new THREE.PointsMaterial({ size: 2, vertexColors: true, sizeAttenuation: false });
+scene.add(new THREE.Points(geometry, material));
+status.textContent = count.toLocaleString() + " points";
+document.getElementById("size").addEventListener("input", (event) => {
+  material.size = Number(event.target.value);
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+(function frame() {
+  requestAnimationFrame(frame);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
