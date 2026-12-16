@@ -1,0 +1,61 @@
+{
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "logical_cpus": 20,
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "opencv": "5.0.0",
+  "opencv_threads": 1,
+  "blas_threads": {
+    "OPENBLAS_NUM_THREADS": "4",
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4"
+  },
+  "args": {
+    "all": true,
+    "tests": null,
+    "quick": false,
+    "source": null,
+    "datasets": "datasets",
+    "real": [
+      [
+        "rally_01",
+        "/home/vasco_s_pereira/PIV/PIV/datasets/rally_01",
+        "/home/vasco_s_pereira/PIV/PIV/ref/rally_01"
+      ],
+      [
+        "rally_02",
+        "/home/vasco_s_pereira/PIV/PIV/datasets/rally_02",
+        "/home/vasco_s_pereira/PIV/PIV/ref/rally_02"
+      ],
+      [
+        "rally_03",
+        "/home/vasco_s_pereira/PIV/PIV/datasets/rally_03",
+        "/home/vasco_s_pereira/PIV/PIV/ref/rally_03"
+      ],
+      [
+        "rally_04",
+        "/home/vasco_s_pereira/PIV/PIV/datasets/rally_04",
+        "/home/vasco_s_pereira/PIV/PIV/ref/rally_04"
+      ]
+    ],
+    "landmarks": [],
+    "output": "/home/vasco_s_pereira/PIV/PIV/runs/part1/report",
+    "seed": 42,
+    "width": 640,
+    "height": 480,
+    "frames": 80,
+    "threshold": 3.0,
+    "repeats": 3,
+    "opencv_threads": 1,
+    "scalability_frames": [
+      50,
+      100,
+      250,
+      500,
+      1000
+    ]
+  },
+  "rss_sample_ms": null
+}

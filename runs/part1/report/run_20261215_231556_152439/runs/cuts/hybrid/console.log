@@ -1,0 +1,4 @@
+[part1] 78 frames
+[part1] 50/78  frame 0050: no_alignment (0 inliers)
+[part1] 78/78  frame 0078: direct (540 inliers)
+[part1] done: {'direct': 52, 'sequential': 0, 'no_alignment': 26}  -> /home/vasco_s_pereira/PIV/PIV/runs/part1/report/run_20261215_231556_152439/runs/cuts/hybrid/homographies

@@ -1,0 +1,6 @@
+[part1] 162 frames
+[part1] 50/162  frame 0103: direct (835 inliers)
+[part1] 100/162  frame 0202: direct (406 inliers)
+[part1] 150/162  frame 0302: direct (873 inliers)
+[part1] 162/162  frame 0323: no_alignment (0 inliers)
+[part1] done: {'direct': 159, 'sequential': 0, 'no_alignment': 3}  -> /home/vasco_s_pereira/PIV/PIV/runs/part1/report/run_20261215_231556_152439/runs/real_rally_02/hybrid/homographies

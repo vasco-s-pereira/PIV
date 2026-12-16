@@ -1,0 +1,4 @@
+[part1] 80 frames
+[part1] 50/80  frame 0050: direct (80 inliers)
+[part1] 80/80  frame 0080: direct (540 inliers)
+[part1] done: {'direct': 80, 'sequential': 0, 'no_alignment': 0}  -> /home/vasco_s_pereira/PIV/PIV/runs/part1/report/run_20261215_231556_152439/runs/motion/A_basic/homographies

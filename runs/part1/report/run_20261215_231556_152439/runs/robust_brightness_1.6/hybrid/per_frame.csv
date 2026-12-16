@@ -1,0 +1,8 @@
+frame,filename,valid,expected,rmse_px,evaluation_points,grid_overlap_pct,method,inliers,reason
+1,frame_0001.jpg,True,align,3.17451104029697e-14,475,100.0,direct,540,
+2,frame_0002.jpg,True,align,0.23017488150209697,429,90.31578947368422,direct,210,
+3,frame_0003.jpg,True,align,0.29991493788493073,428,90.10526315789474,direct,210,
+4,frame_0004.jpg,True,align,0.2193039574144811,426,89.6842105263158,direct,212,
+5,frame_0005.jpg,True,align,0.23367708634034404,423,89.05263157894737,direct,189,
+6,frame_0006.jpg,True,align,0.21086219543167328,421,88.63157894736841,direct,201,
+7,frame_0007.jpg,True,align,0.18958631132427275,418,88.0,direct,200,

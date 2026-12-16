@@ -1,0 +1,7 @@
+[part1] 250 frames
+[part1] 50/250  frame 0050: direct (241 inliers)
+[part1] 100/250  frame 0100: direct (225 inliers)
+[part1] 150/250  frame 0150: direct (219 inliers)
+[part1] 200/250  frame 0200: direct (225 inliers)
+[part1] 250/250  frame 0250: direct (540 inliers)
+[part1] done: {'direct': 250, 'sequential': 0, 'no_alignment': 0}  -> /home/vasco_s_pereira/PIV/PIV/runs/part1/report/run_20261215_231556_152439/runs/scale_frames_250_640x480/repeat_3/homographies

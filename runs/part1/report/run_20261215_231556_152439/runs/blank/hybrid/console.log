@@ -1,0 +1,3 @@
+[part1] 6 frames
+[part1] 6/6  frame 0006: direct (540 inliers)
+[part1] done: {'direct': 4, 'sequential': 0, 'no_alignment': 2}  -> /home/vasco_s_pereira/PIV/PIV/runs/part1/report/run_20261215_231556_152439/runs/blank/hybrid/homographies

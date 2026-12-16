@@ -1,0 +1,3 @@
+[part1] 30 frames
+[part1] 30/30  frame 0030: direct (1246 inliers)
+[part1] done: {'direct': 30, 'sequential': 0, 'no_alignment': 0}  -> /home/vasco_s_pereira/PIV/PIV/runs/part1/report/run_20261215_231556_152439/runs/scale_pixels_30_960x720/repeat_2/homographies
