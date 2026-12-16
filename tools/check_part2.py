@@ -51,6 +51,21 @@ import pointcloud as pc       # noqa: E402
 
 
 # ------------------------------------------------------------------------------
+def read_ply_xyz(path):
+    """xyz of a PLY written by pointcloud.write_ply (binary, float xyz + uchar rgb)."""
+    with open(path, "rb") as f:
+        n = None
+        for line in iter(f.readline, b""):
+            line = line.decode("ascii").strip()
+            if line.startswith("element vertex"):
+                n = int(line.split()[-1])
+            if line == "end_header":
+                break
+        rec = np.frombuffer(f.read(), dtype=[("x", "<f4"), ("y", "<f4"), ("z", "<f4"),
+                                             ("r", "u1"), ("g", "u1"), ("b", "u1")], count=n)
+    return np.column_stack((rec["x"], rec["y"], rec["z"])).astype(np.float64)
+
+
 def load_outputs(out_dir, frames):
     poses, problems = [], []
     for i, f in enumerate(frames):
@@ -174,7 +189,7 @@ def main():
         problems.append(f"{len(xyz):,} points (> 5M)")
     ply = os.path.join(args.out_dir, "pointcloud.ply")
     if os.path.isfile(ply):
-        pxyz, _ = pc.read_ply(ply)
+        pxyz = read_ply_xyz(ply)
         if len(pxyz) != len(xyz) or np.abs(pxyz - xyz).max() > 1e-3:
             problems.append("pointcloud.ply differs from pointcloud.mat")
     report["rules_problems"] = problems
@@ -234,11 +249,11 @@ def main():
             okp = np.isfinite(d_prev)
             row["c2c_prev_median"] = float(np.median(d_prev[okp])) if okp.any() else None
             row["overlap_prev"] = float(okp.mean())
-            rep = m3d.match_3d_report(None, data[i]["z"], data[i]["K"], None, data[i - 1]["z"], data[i - 1]["K"],
-                                      features1=data[i]["feat"], features2=data[i - 1]["feat"])
-            if len(rep["P1"]) >= 3:
+            P1, P2, _ = m3d.match_3d(data[i]["feat"], data[i]["z"], data[i]["K"],
+                                     data[i - 1]["feat"], data[i - 1]["z"], data[i - 1]["K"])
+            if len(P1) >= 3:
                 Rr, Tr = rel_pose(poses[i], poses[i - 1])
-                res = np.linalg.norm(rep["P1"] @ Rr.T + Tr.ravel() - rep["P2"], axis=1)
+                res = np.linalg.norm(P1 @ Rr.T + Tr.ravel() - P2, axis=1)
                 inl = res < gate
                 row["inlier_rms_prev"] = float(np.sqrt(np.mean(res[inl] ** 2))) if inl.any() else None
                 row["inlier_frac_prev"] = float(inl.mean())
