@@ -1,0 +1,13 @@
+frame,landmark,x_ft,y_ft,u_px,v_px,source
+50,midcourt_far_sideline,47,0,334,132,prior_v6
+157,right_free_throw_far,75,17,259,191,prior_v6
+157,right_free_throw_near,75,33,312,250,prior_v6
+1,left_free_throw_far,19,17,208,184,visual_approx
+1,left_free_throw_near,19,33,169,239,visual_approx
+30,left_free_throw_far,19,17,65,187,visual_approx
+30,left_free_throw_near,19,33,7,246,visual_approx
+90,midcourt_far_sideline,47,0,153,127,visual_approx
+90,right_free_throw_near,75,33,579,231,visual_approx
+120,right_free_throw_near,75,33,393,231,visual_approx
+179,right_free_throw_far,75,17,245,201,visual_approx
+179,right_free_throw_near,75,33,298,259,visual_approx
